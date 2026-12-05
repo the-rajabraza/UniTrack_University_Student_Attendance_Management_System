@@ -180,7 +180,7 @@ it('prevents lowering section capacity below the number of active enrolled stude
         'is_active' => true,
     ]))->toThrow(InvalidDomainTransitionException::class);
 
-    // Lowering capacity to exact active count (5) succeeds
+    // Lowering capacity to exact active count (5) succeeds and returns to sections list
     $this->actingAs($admin)
         ->put(route('admin.sections.update', $section), [
             'course_id' => $section->course_id,
@@ -190,7 +190,7 @@ it('prevents lowering section capacity below the number of active enrolled stude
             'capacity' => '5',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.sections.show', $section))
+        ->assertRedirect(route('admin.sections.index'))
         ->assertSessionHasNoErrors();
 
     expect($section->fresh()?->capacity)->toBe(5);
@@ -208,7 +208,7 @@ it('prevents lowering section capacity below the number of active enrolled stude
             'capacity' => '4',
             'is_active' => '1',
         ])
-        ->assertRedirect(route('admin.sections.show', $section))
+        ->assertRedirect(route('admin.sections.index'))
         ->assertSessionHasNoErrors();
 
     expect($section->fresh()?->capacity)->toBe(4);

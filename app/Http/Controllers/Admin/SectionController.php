@@ -108,7 +108,7 @@ final class SectionController extends Controller
         }
 
         return redirect()
-            ->route('admin.sections.show', $updated)
+            ->route('admin.sections.index')
             ->with('success', sprintf('Section %s updated.', $updated->name));
     }
 
