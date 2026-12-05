@@ -61,34 +61,39 @@ Enforce zero-trust role separation and fine-grained IDOR prevention across Admin
 
 ---
 
-## Sub-Phase 3.3: Hardened Student Self-Registration & Profile Security
+## Sub-Phase 3.3: Hardened Student Self-Registration, Identifier Login & Profile Security
 
 ### Objective
-Customize Breeze registration so students can self-register cleanly while making privilege escalation mathematically impossible, and harden login + profile updates.
+Customize Breeze login & registration so users authenticate smoothly via **Roll Number, Employee ID, or optional Email**, students can self-register cleanly with `email` optional while making privilege escalation mathematically impossible, and users can add/update/remove their optional `email` on Profile settings to control email notifications.
 
 ### Files to Create / Modify
+- `app/Http/Requests/Auth/LoginRequest.php` (uses `SanitizesInput`):
+  - Accepts a single `login` input (**Roll Number**, **Employee ID**, or **Email**) + `password`.
+  - If `login` contains `@`, authenticates against lowercase `email` (where `email IS NOT NULL`); otherwise authenticates against uppercase `roll_number` OR `employee_id`.
+  - Applies rate limiter keyed on `login|ip`.
 - `app/Http/Requests/Auth/StudentRegisterRequest.php` (uses `SanitizesInput`):
   - Validates strictly:
     - `name`: person-name regex (no digits or HTML tags), `min:2|max:120`
-    - `email`: normalized lowercase `email:rfc`, `max:191`, unique `users.email`
-    - `roll_number`: auto-uppercased `^[A-Z0-9]+(?:-[A-Z0-9]+)*$`, `min:4|max:32`, unique `users.roll_number`
+    - `roll_number`: **required**, auto-uppercased `^[A-Z0-9]+(?:-[A-Z0-9]+)*$`, `min:4|max:32`, unique `users.roll_number`
     - `department_id`: `required|integer|exists:departments,id,is_active,1`
+    - `email`: **optional** (`nullable`), normalized lowercase `email:rfc`, `max:191`, unique `users.email` (when provided)
     - `phone`: nullable, digits + optional leading `+`, `regex:/^\+?[0-9]{10,15}$/`
     - `password`: `confirmed`, `Password::min(8)->mixedCase()->numbers()->symbols()`
 - `app/Http/Controllers/Auth/RegisteredUserController.php`:
   - Resolves `UserRole::Student` server-side via `RoleRepositoryInterface` (ignores any client `role` / `role_id` / `is_active` payload).
-  - Creates active student, fires `Registered`, logs in, regenerates session, redirects to `student.dashboard`.
+  - Creates active student (with `email = null` if omitted), logs in, regenerates session, redirects to `student.dashboard`.
 - `app/Http/Controllers/Auth/AuthenticatedSessionController.php`:
   - Blocks inactive users on login with clear message; records `last_login_at` timestamp on successful login; regenerates session.
 - `app/Http/Requests/ProfileUpdateRequest.php`:
-  - Allows updating only `name`, `email`, `phone` (strictly blocks changing `role_id`, `roll_number`, `employee_id`, `department_id`, or `is_active`).
+  - Allows updating only `name`, `email` (**nullable** — adding an email opts into email notifications; clearing it stops all emails), and `phone` (strictly blocks changing `role_id`, `roll_number`, `employee_id`, `department_id`, or `is_active`).
 
 ### Verification
 - Pest feature tests prove:
-  - Valid Student self-registration creates a user with `UserRole::Student` and redirects to `student.dashboard`.
+  - Valid Student self-registration works **both with an email and without an email (`email = null`)**, assigns `UserRole::Student`, and redirects to `student.dashboard`.
+  - Users can log in via `roll_number`, `employee_id`, or `email` (when set).
   - Spoofing `role_id=1` (Admin) or `is_active=false` during registration is ignored/blocked; account is STILL `student`.
-  - Weak passwords, digits in `name`, invalid `roll_number`, or letters in `phone` return `422` validation errors.
-  - Profile update cannot escalate `role_id` or alter `roll_number`.
+  - Weak passwords, digits in `name`, invalid `roll_number`, malformed optional `email`, or letters in `phone` return `422` validation errors.
+  - Profile update can add/clear optional `email` cleanly and cannot escalate `role_id` or alter `roll_number`.
 
 ---
 
@@ -101,9 +106,9 @@ Redesign Breeze's default light auth screens into UniTrack's cohesive **Dark Coz
 - `resources/views/layouts/guest.blade.php`:
   - Centered midnight-slate academic auth shell with UniTrack brand crest, subtitle (*University Student Attendance Management System*), cozy elevated card, responsive across 320px–2560px.
 - Auth Blade Views (`resources/views/auth/`):
-  - `login.blade.php` (includes clear accessible form labels, password show/hide toggle via Alpine.js, remember-me, forgot password, student registration link)
-  - `register.blade.php` (Student self-registration with active Department selector, auto-uppercase Roll Number input, phone digits-only filter, password strength criteria checklist)
-  - `forgot-password.blade.php`, `reset-password.blade.php`, `confirm-password.blade.php`
+  - `login.blade.php` (single clean `Roll Number, Employee ID, or Email` field, password show/hide toggle via Alpine.js, remember-me, forgot password, student registration link)
+  - `register.blade.php` (Student self-registration with active Department selector, required auto-uppercase Roll Number input, **optional Email field with cozy helper note explaining Email-only alerts**, phone digits-only filter, password strength criteria checklist)
+  - `forgot-password.blade.php` (notes cleanly that accounts without an email on file should contact an Administrator for password reset), `reset-password.blade.php`, `confirm-password.blade.php`
 - Rate limiters in `AppServiceProvider`:
   - `login` (5/min), `register` (5/hr per IP), `password-reset` (5/hr).
 

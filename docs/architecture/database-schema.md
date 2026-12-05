@@ -2,7 +2,7 @@
 
 > **Database Engine**: MySQL `8.4.3` (Laragon) — InnoDB, `utf8mb4` / `utf8mb4_unicode_ci`
 > **ORM**: Laravel 13 Eloquent ORM (strict migrations, foreign keys, composite indexes, factories, seeders)
-> **Scope**: All 11 proposal tables (`roles`, `users`, `departments`, `courses`, `sections`, `enrollments`, `class_sessions`, `attendances`, `leave_requests`, `attendance_audits`, `notifications`) **plus** a dedicated `semesters` table (fulfilling Section 4's explicit Semester CRUD requirement cleanly in 3NF).
+> **Scope**: **11 normalized domain tables** (`roles`, `departments`, `semesters`, `users`, `courses`, `sections`, `enrollments`, `class_sessions`, `attendances`, `attendance_audits`, `leave_requests`) — adding a dedicated 3NF `semesters` table (per Proposal Section 4) and **intentionally omitting** the `notifications` table because UniTrack uses **Email-only notifications strictly for users who have added an email** (no in-app or database notification channels).
 
 ---
 
@@ -28,7 +28,6 @@ erDiagram
     SECTIONS ||--o{ LEAVE_REQUESTS : "scoped to"
     USERS ||--o{ LEAVE_REQUESTS : "requested by (student_id)"
     USERS ||--o{ LEAVE_REQUESTS : "reviewed by (reviewed_by)"
-    USERS ||--o{ NOTIFICATIONS : "receives (notifiable)"
 
     ROLES {
         bigint id PK
@@ -56,7 +55,7 @@ erDiagram
         bigint role_id FK
         bigint department_id FK
         string name
-        string email UK
+        string email UK "nullable"
         string roll_number UK
         string employee_id UK
         string phone
@@ -131,14 +130,6 @@ erDiagram
         timestamp reviewed_at
         text review_remarks
     }
-    NOTIFICATIONS {
-        uuid id PK
-        string type
-        string notifiable_type
-        bigint notifiable_id
-        json data
-        timestamp read_at
-    }
 ```
 
 ---
@@ -146,7 +137,7 @@ erDiagram
 ## 2. Detailed Table Specifications
 
 > **Design Conventions**:
-> - All primary keys are `BIGINT UNSIGNED AUTO_INCREMENT` (except Laravel's `notifications.id` which uses `CHAR(36)` UUID).
+> - All primary keys are `BIGINT UNSIGNED AUTO_INCREMENT`.
 > - Enum columns are stored as constrained `VARCHAR(30)` (easier zero-downtime migrations in MySQL than native `ENUM(...)`) and strictly enforced by PHP 8.3 Backed Enums in Eloquent `$casts` and `FormRequest` `Rule::enum(...)`.
 > - Soft deletes (`deleted_at`) are used selectively on academic catalog/user tables only where preserving historical integrity is required; **attendance_audits is append-only (never soft-deleted or updated)**.
 
@@ -200,9 +191,9 @@ All Administrators, Teachers, and Students.
 | `role_id` | `BIGINT UNSIGNED` | NOT NULL, FK -> `roles.id` (`RESTRICT`) | Enforces valid role |
 | `department_id` | `BIGINT UNSIGNED` | NULL, FK -> `departments.id` (`SET NULL`) | Primary department (required for Students & Teachers) |
 | `name` | `VARCHAR(120)` | NOT NULL | Full name |
-| `email` | `VARCHAR(191)` | NOT NULL, UNIQUE | Login email (normalized lowercase) |
-| `roll_number` | `VARCHAR(32)` | NULL, UNIQUE | Student registration/roll ID (e.g., `FA24-BSE-042`) |
-| `employee_id` | `VARCHAR(32)` | NULL, UNIQUE | Teacher/Admin staff ID (e.g., `FAC-1042`) |
+| `email` | `VARCHAR(191)` | NULL, UNIQUE | Optional email (normalized lowercase; MySQL allows multiple `NULL`s; required only to receive Email notifications or self-service password reset) |
+| `roll_number` | `VARCHAR(32)` | NULL, UNIQUE | Required primary login ID for Students (e.g., `FA24-BSE-042`) |
+| `employee_id` | `VARCHAR(32)` | NULL, UNIQUE | Required primary login ID for Teachers & Admins (e.g., `FAC-1042`, `ADM-0001`) |
 | `phone` | `VARCHAR(20)` | NULL | Sanitized digits/phone format |
 | `email_verified_at` | `TIMESTAMP` | NULL | Breeze verification timestamp |
 | `password` | `VARCHAR(255)` | NOT NULL | Bcrypt/Argon2id hash |
@@ -352,27 +343,12 @@ Student leave submissions reviewed by the section's assigned Teacher (or Admin).
   - `idx_leave_requests_student_status (student_id, status)`
   - `idx_leave_requests_dates (from_date, to_date)`
 
-### 2.12 `notifications` (Laravel Standard Database Notifications Table)
-In-app notification store (shortage alerts, leave approval/rejection alerts).
-
-| Column | Type | Constraints | Purpose |
-| :--- | :--- | :--- | :--- |
-| `id` | `CHAR(36)` | PK (UUID) | Notification UUID |
-| `type` | `VARCHAR(255)` | NOT NULL | Notification FQCN |
-| `notifiable_type` | `VARCHAR(255)` | NOT NULL | Polymorphic owner (`App\Models\User`) |
-| `notifiable_id` | `BIGINT UNSIGNED` | NOT NULL | Recipient user ID |
-| `data` | `TEXT` / `JSON` | NOT NULL | Structured payload (title, message, section_id, percentage, url) |
-| `read_at` | `TIMESTAMP` | NULL | Unread when `NULL` |
-| `created_at` / `updated_at` | `TIMESTAMP` | NULL | Timestamps |
-
-- **Indexes**: `idx_notifications_notifiable (notifiable_type, notifiable_id, read_at)`
-
-### 2.13 Laravel Framework Infrastructure Tables
-Managed by default Laravel 13 migrations:
-- `password_reset_tokens` (Breeze password resets)
+### 2.12 Laravel Framework Infrastructure Tables
+Managed by default Laravel 13 migrations (note: Laravel's database `notifications` table is intentionally **not** created because UniTrack uses Email-only notifications):
+- `password_reset_tokens` (Breeze password resets for accounts with an `email` on file)
 - `sessions` (database session driver — enables secure session management)
 - `cache` & `cache_locks` (fast local caching without requiring Redis in Laragon)
-- `jobs`, `job_batches`, `failed_jobs` (optional async notification/mail queue support)
+- `jobs`, `job_batches`, `failed_jobs` (optional async email queue support)
 
 ---
 

@@ -54,7 +54,7 @@ Verify every user journey and security boundary end-to-end against MySQL `unitra
 - `Admin/AcademicCrudTest.php` — Users, Departments, Semesters (single current atomicity), Courses, Sections, Teacher role validation, Single/Bulk Enrollments, capacity limits, strict input validation rejections (`422` on letters in numeric fields, invalid codes, invalid dates).
 - `Attendance/AttendanceWorkflowTest.php` — session creation, bulk marking, unenrolled student rejection, Teacher IDOR `403`, 24h edit window expiry, Admin override requiring reason, immutable audit ledger assertions.
 - `Leave/LeaveWorkflowTest.php` — enrolled-only submission, overlap rejection, cancel pending, Teacher approve -> transactional `attendances` sync + `leave_synced` audit + student notification, Teacher reject -> untouched attendance, Teacher IDOR `403`.
-- `Notifications/ShortageNotificationTest.php` — `< 75%` real-time dispatch, 24h cooldown deduplication, recovery reset & re-alert, notification read isolation.
+- `Notifications/ShortageNotificationTest.php` — `< 75%` real-time **Email-only (`['mail']`)** dispatch for users with an `email`, strictly **zero** emails/notifications dispatched when `email` is `null`, 24h cooldown deduplication, recovery reset & re-alert, and leave-decision email gating.
 - `Reports/DashboardAndExportTest.php` — Admin/Teacher/Student dashboards, report filters, Teacher scoping (zero cross-section leakage), CSV & PDF downloads, export rate limiting.
 
 ### Verification

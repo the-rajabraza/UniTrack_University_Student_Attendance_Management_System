@@ -31,14 +31,16 @@ Enforced through **three independent layers**:
 | Dashboards & Charts | University-wide KPIs | Assigned classes & watchlists | Personal course % & history |
 | Reports & Shortage Lists | University-wide filters | **Assigned sections only** | Personal attendance summary |
 | Export Reports (CSV / PDF) | **University-wide** | **Assigned sections only** | Personal attendance PDF/CSV |
-| In-App & Email Notifications | System/Admin alerts | Leave requests & class alerts | Shortage (<75%) & leave decisions |
+| Email Notifications (Only When Email Is Added) | None / optional system mail | New leave requests (only if Teacher has `email`) | Shortage (<75%) & leave decisions (only if Student has `email`); **no in-app or other notifications** |
 
 ---
 
 ## 2. Authentication, Registration & Session Security
 
-1. **Student Self-Registration Hardening**:
-   - The registration form collects: `name`, `email`, `roll_number`, `department_id`, `phone` (optional), `password`, `password_confirmation`.
+1. **Student Self-Registration & Optional Email Hardening**:
+   - The registration form collects: `name`, `roll_number` (required unique login ID), `department_id`, `email` (**optional** — required only to receive email alerts or password reset links), `phone` (optional), `password`, `password_confirmation`.
+   - Login accepts a single `login` credential (**Roll Number**, **Employee ID**, or **Email** if added): strings containing `@` match lowercase `users.email`; all others match uppercase `roll_number` or `employee_id`.
+   - Password reset works for users with a non-null `email` and always displays a non-enumerating guidance message (users without an email ask an Administrator to reset their password).
    - The server **explicitly queries `Role::where('slug', UserRole::Student->value)->firstOrFail()`** and sets `role_id` internally.
    - Any spoofed `role`, `role_id`, `is_active`, or `employee_id` parameter in the HTTP payload is **completely ignored** and excluded from `$fillable` / validated payloads.
 2. **Password Policy**:
@@ -50,7 +52,7 @@ Enforced through **three independent layers**:
    - Database session driver (`SESSION_DRIVER=database`), encrypted payloads (`SESSION_ENCRYPT=true`), `HttpOnly`, `SameSite=Lax`, `Secure` cookie in HTTPS production.
    - Regenerate session ID on login (`$request->session()->regenerate()`) and invalidate + regenerate CSRF token on logout.
 5. **Rate Limiting (`AppServiceProvider::configureRateLimiting`)**:
-   - `login`: 5 attempts / minute per `email|ip`
+   - `login`: 5 attempts / minute per `login|ip`
    - `register`: 5 attempts / hour per `ip`
    - `password-reset`: 5 attempts / hour per `email|ip`
    - `leave-submit`: 10 submissions / hour per user ID
@@ -81,7 +83,7 @@ Every input field enforces **only the exact characters and domain values require
 | **Strict Whole Numbers** | `credit_hours`, `capacity`, `per_page`, numeric IDs | `type="text"` or `type="number"` with `inputmode="numeric"`, `pattern="[0-9]*"`, Alpine `@keydown` / `@input` / `@paste` filter blocking **all non-digit chars** (`e`, `E`, `+`, `-`, `.`, letters, symbols); `min` & `max` attributes | `['required', 'integer', 'regex:/^\d+$/', 'min:1', 'max:6']` (rejects strings, decimals, negatives, `1e3`) |
 | **Phone Number** | `users.phone` | `type="tel"`, `inputmode="tel"`, max 16 chars, Alpine filter allowing **only digits `0-9` and a single optional leading `+`** | `['nullable', 'string', 'regex:/^\+?[0-9]{10,15}$/']` |
 | **Person Full Name** | `users.name` | Text input blocking digits and HTML/script symbols (`<`, `>`, `{`, `}`, `;`), `minlength="2"`, `maxlength="120"` | `['required', 'string', 'min:2', 'max:120', 'regex:/^[\p{L}\s.\'-]+$/u']` |
-| **Email Address** | `users.email` | `type="email"`, `autocomplete="email"`, `maxlength="191"`, no spaces allowed | `['required', 'string', 'lowercase', 'email:rfc', 'max:191', Rule::unique('users')->ignore($id)]` |
+| **Email Address (Optional)** | `users.email` | `type="email"`, `autocomplete="email"`, `maxlength="191"`, optional helper hint explaining email-only alerts, no spaces allowed | `['nullable', 'string', 'lowercase', 'email:rfc', 'max:191', Rule::unique('users')->ignore($id)]` |
 | **Department Code** | `departments.code` | Auto-uppercase, allows **only `A-Z` and `0-9`** (`maxlength="16"`) | `['required', 'string', 'min:2', 'max:16', 'regex:/^[A-Z0-9]+$/', Rule::unique('departments')]` |
 | **Course Code** | `courses.code` | Auto-uppercase, allows **only `A-Z`, `0-9`, `-`** (`maxlength="20"`, e.g. `SEN-304`) | `['required', 'string', 'regex:/^[A-Z]{2,6}-?[0-9]{2,4}[A-Z]?$/', Rule::unique('courses')]` |
 | **Student Roll Number** | `users.roll_number` | Auto-uppercase, allows **only `A-Z`, `0-9`, `-`** (`maxlength="32"`, e.g. `FA24-BSE-042`) | `['required', 'string', 'min:4', 'max:32', 'regex:/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/', Rule::unique('users')]` |

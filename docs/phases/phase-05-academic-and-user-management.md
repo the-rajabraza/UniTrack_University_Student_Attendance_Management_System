@@ -47,7 +47,7 @@ Enable Administrators to create, search, filter, edit, and activate/deactivate A
   - Prevents an Admin from deactivating or demoting their own currently logged-in account!
   - Wraps writes in `DB::transaction()`.
 - Form Requests (`app/Http/Requests/Admin/`):
-  - `StoreUserRequest.php`, `UpdateUserRequest.php` (both using `SanitizesInput`, enforcing person-name regex, strict email, uppercase code format for `roll_number`/`employee_id`, digits-only phone, strong password on create / optional on update).
+  - `StoreUserRequest.php`, `UpdateUserRequest.php` (both using `SanitizesInput`, enforcing person-name regex, **optional nullable unique `email`**, uppercase code format for required `roll_number`/`employee_id`, digits-only phone, strong password on create / optional admin password reset on update for accounts without email).
 - Controller: `app/Http/Controllers/Admin/UserController.php` (thin resource controller + `toggleStatus` PATCH action).
 - Routes in `routes/admin.php`: `admin.users.*` + `admin.users.toggle-status`.
 - Dark Responsive Views (`resources/views/admin/users/`):
@@ -55,7 +55,7 @@ Enable Administrators to create, search, filter, edit, and activate/deactivate A
   - `create.blade.php` & `edit.blade.php` (Alpine dynamically toggles Roll Number vs Employee ID fields when Role changes, using strict type-locked input components!).
 
 ### Verification
-- Pest feature tests cover Admin CRUD for Teacher/Student/Admin, duplicate email/roll rejection, self-deactivation prevention, non-admin `403`, and invalid input type rejections (`422`).
+- Pest feature tests cover Admin CRUD for Teacher/Student/Admin (both with and without optional `email`), duplicate email/roll/employee ID rejection, Admin password reset, self-deactivation prevention, non-admin `403`, and invalid input type rejections (`422`).
 
 ---
 

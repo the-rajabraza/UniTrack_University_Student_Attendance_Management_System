@@ -104,7 +104,7 @@ All Blade views and components MUST consume semantic theme tokens rather than ra
    - Wrap reusable dashboard widgets, attendance cards, and charts in `@container` so components adapt to **their parent container's width** (whether in a 1-column mobile stack or a 2-column desktop split).
 4. **Adaptive Navigation Shell**:
    - **Mobile & Tablet (`< lg`)**: Sticky sleek top header (`h-16`) with hamburger trigger opening a smooth Alpine.js slide-over drawer (`backdrop-blur-sm`, ESC-to-close, focus trap, scroll lock).
-   - **Desktop (`>= lg`)**: Persistent cozy left sidebar (`w-64`, collapsible to icon rail `w-20` if desired) + compact top utility bar (page breadcrumbs, notification bell with live unread badge, user role pill & menu).
+   - **Desktop (`>= lg`)**: Persistent cozy left sidebar (`w-64`, collapsible to icon rail `w-20` if desired) + compact top utility bar (page breadcrumbs, active semester badge, user role pill & profile menu — no in-app notification bell clutter).
 5. **Responsive Data Tables & Rosters**:
    - **Standard Lists** (Users, Courses, Sections, Leave Requests, Reports):
      - Below `md`: Structured **mobile card stack** showing key metadata, status badge, and touch-friendly action buttons — zero awkward horizontal page overflow!

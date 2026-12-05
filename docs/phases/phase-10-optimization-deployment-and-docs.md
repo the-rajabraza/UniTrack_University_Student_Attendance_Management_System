@@ -44,7 +44,7 @@ Author a clear, reproducible deployment and maintenance guide transitioning UniT
   5. Ongoing maintenance: automated MySQL `mysqldump` backups, zero-downtime update checklist (`php artisan down` -> migrate -> `optimize` -> `up`), queue worker (`supervisor` / cron) for email alerts, and log rotation.
 
 ### Verification
-- Dry-run `php artisan unitrack:create-admin` tested via Pest command test (validates email, employee ID, strong password, assigns `admin` role cleanly).
+- Dry-run `php artisan unitrack:create-admin` tested via Pest command test (validates required `employee_id`, optional `email`, strong password, assigns `admin` role cleanly).
 
 ---
 

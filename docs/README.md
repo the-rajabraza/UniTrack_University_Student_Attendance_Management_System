@@ -46,7 +46,8 @@
 | Decision Area | Locked Choice | Rationale |
 | :--- | :--- | :--- |
 | **Application Roles** | **Administrator**, **Teacher**, **Student** (unified codebase, ignoring group-member task splits) | Delivers all three role-based portals cleanly in one cohesive architecture |
-| **Account Creation** | **Student self-registration** enabled (server locks role to `student`); **Admin** creates Teachers & Admins | Balances realistic student onboarding with strict privilege protection |
+| **Account Creation & Login** | **Student self-registration** enabled (server locks role to `student`); **Admin** creates Teachers & Admins; `users.email` is **optional** (login via Roll Number, Employee ID, or Email) | Supports university ID-first login while letting users opt into email alerts cleanly |
+| **Notifications** | **Email-Only (`['mail']`)** strictly for users who have added an `email` — **no** in-app bell, **no** `notifications` table, **no** other channels | Clean, focused alerting with zero noise and graceful silent skip when `email` is blank |
 | **CSS & UI Stack** | **Blade + Tailwind CSS v4 + Alpine.js + Chart.js** (replaces Bootstrap 5) | Faster builds, modern CSS-first dark design tokens, fluid responsive precision |
 | **Visual Theme** | **Dark-only Cozy Professional Educational Theme** (Midnight Slate + Academic Blue + Crisp White) | Low eye-strain academic aesthetic with WCAG AA/AAA contrast |
 | **JS Runtime** | **Bun (`1.3.14+`) ONLY** (fallback to `npm` only if Bun throws an unresolvable package error) | Fast package installs and Vite bundling per project mandate |
@@ -65,12 +66,12 @@ Every requirement from [UniTrack_University_Student_Attendance_Management_System
 | Proposal Requirement / Enhancement | Governed By Rule / Blueprint | Implemented In |
 | :--- | :--- | :--- |
 | Laravel 13 + PHP 8.3+ + Composer + Bun + MySQL (Laragon) | [01-tech-stack-and-environment.md](rules/01-tech-stack-and-environment.md) | [Phase 1](phases/phase-01-foundation-and-environment.md) |
-| 11+ core tables (`users`, `roles`, `departments`, `semesters`, `courses`, `sections`, `enrollments`, `class_sessions`, `attendances`, `leave_requests`, `attendance_audits`, `notifications`) | [database-schema.md](architecture/database-schema.md) | [Phase 2](phases/phase-02-database-and-domain-modeling.md) |
+| 11 normalized domain tables (`roles`, `departments`, `semesters`, `users`, `courses`, `sections`, `enrollments`, `class_sessions`, `attendances`, `attendance_audits`, `leave_requests`) — `notifications` table omitted per Email-Only directive | [database-schema.md](architecture/database-schema.md) | [Phase 2](phases/phase-02-database-and-domain-modeling.md) |
 | Laravel Breeze auth, login, logout, password reset, session security, Student self-registration, RBAC | [03-security-and-validation.md](rules/03-security-and-validation.md) | [Phase 3](phases/phase-03-authentication-and-rbac.md) |
 | Dark Cozy Blue & White Educational UI, Tailwind v4, Fluid Responsive Layout, Type-Locked Inputs, Custom Error Pages | [04-ui-ux-dark-theme-system.md](rules/04-ui-ux-dark-theme-system.md) | [Phase 4](phases/phase-04-design-system-and-app-shell.md) |
 | Repository Pattern + Service Layer + CRUD for Users, Departments, Semesters, Courses, Sections, Teacher Assignment, Student Enrollment | [system-architecture.md](architecture/system-architecture.md), [02-architecture-and-coding-standards.md](rules/02-architecture-and-coding-standards.md) | [Phase 5](phases/phase-05-academic-and-user-management.md) |
 | Class sessions, sub-60s mobile-first bulk marking (`Present`/`Absent`/`Late`/`Leave`), 24h edit window, Admin override, immutable `attendance_audits` | [database-schema.md](architecture/database-schema.md) | [Phase 6](phases/phase-06-attendance-management-engine.md) |
-| Leave request submission, Teacher approve/reject workflow, automatic attendance sync, real-time <75% shortage in-app & email alerts | [03-security-and-validation.md](rules/03-security-and-validation.md) | [Phase 7](phases/phase-07-leave-requests-and-notifications.md) |
+| Leave request submission, Teacher approve/reject workflow, automatic attendance sync, real-time <75% shortage **Email-Only** alerts (sent only to users with an email added) | [03-security-and-validation.md](rules/03-security-and-validation.md) | [Phase 7](phases/phase-07-leave-requests-and-notifications.md) |
 | Role-specific dashboards, Chart.js graphs, multi-criteria filtering, shortage list, formula-safe CSV & branded PDF exports | [04-ui-ux-dark-theme-system.md](rules/04-ui-ux-dark-theme-system.md) | [Phase 8](phases/phase-08-dashboards-analytics-and-reports.md) |
 | Security hardening, input sanitization audit, Pest unit & feature suites, Laravel Pint, N+1 & responsive QA | [05-testing-performance-and-git.md](rules/05-testing-performance-and-git.md) | [Phase 9](phases/phase-09-security-hardening-and-testing.md) |
 | Production caching, HTTPS deployment runbook, SQL/database scripts, user manuals, final acceptance audit | [05-testing-performance-and-git.md](rules/05-testing-performance-and-git.md) | [Phase 10](phases/phase-10-optimization-deployment-and-docs.md) |
@@ -89,7 +90,7 @@ Every requirement from [UniTrack_University_Student_Attendance_Management_System
 | **Phase 4** | Dark Cozy Academic Design System, Fluid Shell & Strict Inputs | `4.1` – `4.4` | `Not Started` |
 | **Phase 5** | Academic Structure, User Management & Enrollment Modules | `5.1` – `5.4` | `Not Started` |
 | **Phase 6** | Attendance Engine, Sub-60s Bulk Marking, 24h Window & Audits | `6.1` – `6.4` | `Not Started` |
-| **Phase 7** | Leave Request Workflow, Attendance Sync & Shortage Notifications | `7.1` – `7.4` | `Not Started` |
+| **Phase 7** | Leave Request Workflow, Attendance Sync & Email-Only Shortage Alerts | `7.1` – `7.4` | `Not Started` |
 | **Phase 8** | Role Dashboards, Dark Chart.js Analytics & CSV/PDF Reports | `8.1` – `8.4` | `Not Started` |
 | **Phase 9** | Security Hardening, Pest Test Suite, Pint & Responsive QA | `9.1` – `9.4` | `Not Started` |
 | **Phase 10** | Optimization, Production Deployment Guide & Final Documentation | `10.1` – `10.4` | `Not Started` |

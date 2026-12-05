@@ -26,8 +26,10 @@ This file is the authoritative entrypoint for every AI coding agent and human en
    - Three distinct role-based portals: **Administrator** (`admin`), **Teacher** (`teacher`), and **Student** (`student`).
    - **Student Self-Registration** is enabled; the server **always** forces the `student` role (never trust client-supplied role fields).
    - **Teachers** and **Administrators** are provisioned exclusively by Administrators.
+   - **Optional Email & Flexible Login**: `users.email` is **optional (`NULLABLE`, unique when present)**. Users authenticate via **Roll Number** (Students), **Employee ID** (Teachers/Admins), or **Email** (if added).
 5. **Domain Business Rules (Single Source of Truth in `config/unitrack.php`)**:
-   - **Attendance Threshold**: `75.00%` minimum; dropping below triggers real-time shortage status & notifications.
+   - **Attendance Threshold**: `75.00%` minimum; dropping below triggers real-time shortage status & email alert (if the student has added an email).
+   - **Email-Only Notifications (Zero Other Channels)**: UniTrack sends **Email notifications ONLY** (`['mail']`) — **NO** in-app notification bell, **NO** `notifications` database table, **NO** SMS/push/other channels. Every notification strictly checks `filled($notifiable->email)` and skips silently with zero errors when no email is on file.
    - **Status Weights**: `present` = attended (`100%`), `late` = attended (`100%`), `leave` (approved) = excused & counted favorably (`100%` credit), `absent` = `0%`.
    - **Edit Window**: Teachers may create and edit attendance for assigned sections within **24 hours** of the session marking timestamp. Administrators may override at any time.
    - **Immutable Audit Trail**: Every attendance creation, teacher edit, leave-approval sync, and admin override writes an immutable record to `attendance_audits` with actor, old status, new status, reason, IP, and timestamp.
@@ -60,7 +62,7 @@ Before touching any module, read the governing specification files:
 | File | Governs |
 | :--- | :--- |
 | [system-architecture.md](docs/architecture/system-architecture.md) | Full request lifecycle, folder blueprint, Repository/Service wiring, Policies, Events & Export pipeline |
-| [database-schema.md](docs/architecture/database-schema.md) | Complete MySQL 8.4 ERD, 12 domain tables + system tables, columns, foreign keys, indexes, attendance math |
+| [database-schema.md](docs/architecture/database-schema.md) | Complete MySQL 8.4 ERD, 11 domain tables + system tables, columns, foreign keys, indexes, attendance math |
 
 ### Execution Phases (`docs/phases/`)
 | File | Scope |
@@ -72,7 +74,7 @@ Before touching any module, read the governing specification files:
 | [phase-04-design-system-and-app-shell.md](docs/phases/phase-04-design-system-and-app-shell.md) | Phase 4 (`4.1`–`4.4`): Dark Theme Tokens, Fluid App Shell, Reusable Blade & Type-Locked Inputs, Error Pages |
 | [phase-05-academic-and-user-management.md](docs/phases/phase-05-academic-and-user-management.md) | Phase 5 (`5.1`–`5.4`): Repositories/Services, Admin User CRUD, Departments/Semesters/Courses, Sections & Enrollments |
 | [phase-06-attendance-management-engine.md](docs/phases/phase-06-attendance-management-engine.md) | Phase 6 (`6.1`–`6.4`): Attendance Math Service, Class Sessions, Sub-60s Bulk Marking, 24h Window & Audit Log |
-| [phase-07-leave-requests-and-notifications.md](docs/phases/phase-07-leave-requests-and-notifications.md) | Phase 7 (`7.1`–`7.4`): Student Leave Requests, Teacher Approve/Reject + Attendance Sync, <75% Alerts & Bell Center |
+| [phase-07-leave-requests-and-notifications.md](docs/phases/phase-07-leave-requests-and-notifications.md) | Phase 7 (`7.1`–`7.4`): Student Leave Requests, Teacher Approve/Reject + Attendance Sync, Email-Only `<75%` Alerts & Templates |
 | [phase-08-dashboards-analytics-and-reports.md](docs/phases/phase-08-dashboards-analytics-and-reports.md) | Phase 8 (`8.1`–`8.4`): Role Dashboards, Dark Chart.js Analytics, Filterable Shortage Reports, CSV & PDF Exports |
 | [phase-09-security-hardening-and-testing.md](docs/phases/phase-09-security-hardening-and-testing.md) | Phase 9 (`9.1`–`9.4`): Security Hardening, Pest Unit Suite, Pest Feature/RBAC/IDOR Suite, Pint/N+1/Responsive QA |
 | [phase-10-optimization-deployment-and-docs.md](docs/phases/phase-10-optimization-deployment-and-docs.md) | Phase 10 (`10.1`–`10.4`): Production Caching & Builds, Deployment Runbook, User/DB Docs, Final Acceptance Audit |

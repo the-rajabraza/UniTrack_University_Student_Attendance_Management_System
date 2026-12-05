@@ -36,12 +36,12 @@ Build a calm, distraction-free, role-aware application layout that adapts seamle
 ### Files to Create / Update
 - `resources/views/layouts/app.blade.php`:
   - Outer shell using Alpine.js state (`sidebarOpen` for mobile drawer, `sidebarCollapsed` optional for desktop).
-  - **Mobile/Tablet (`< lg`)**: Sticky topbar (`bg-surface/90 backdrop-blur-md border-b border-border-subtle`) with accessible hamburger button, brand mark, notification bell badge, and user menu; off-canvas slide-over navigation drawer with dark backdrop, ESC-to-close, and body scroll lock.
+  - **Mobile/Tablet (`< lg`)**: Sticky topbar (`bg-surface/90 backdrop-blur-md border-b border-border-subtle`) with accessible hamburger button, brand mark, and user profile menu; off-canvas slide-over navigation drawer with dark backdrop, ESC-to-close, and body scroll lock.
   - **Desktop (`>= lg`)**: Fixed cozy left navigation rail (`w-64 bg-surface border-r border-border-subtle`) displaying UniTrack brand mark, active role badge (`Administrator` / `Teacher` / `Student`), grouped role navigation items with active blue indicator (`bg-brand-tint text-brand-400 border-l-2 border-brand-500`), and bottom profile/logout footer.
   - **Main Content Area**: Fluid centered container (`w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7`) with page header slot (title, subtitle, breadcrumbs, primary action button) and Alpine toast notification stack (`aria-live="polite"`).
 - `resources/views/layouts/partials/`:
   - `sidebar-nav.blade.php` (role-specific nav items driven by `UserRole` enum — clean, zero duplication)
-  - `topbar.blade.php` (notification bell dropdown trigger + unread counter pill + quick profile dropdown)
+  - `topbar.blade.php` (page breadcrumbs, active semester badge, role pill, and quick profile dropdown — no in-app notification bell)
   - `flash-toasts.blade.php` (dismissible dark academic toasts for `success`, `error`, `warning`, `info`)
 
 ### Verification

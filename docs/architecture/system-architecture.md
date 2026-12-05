@@ -45,7 +45,7 @@ flowchart LR
 | **Repositories** (`app/Repositories/`) | All Eloquent reads/writes, eager loading (`with()`), pagination, query scopes, bulk upserts | Enforcing HTTP auth, flashing sessions, or multi-aggregate orchestration |
 | **Eloquent Models** (`app/Models/`) | Table mapping, `$fillable`, `$casts` (PHP 8.3 Enums), relationships, reusable query scopes | Sending emails, reading HTTP requests, or cross-module side effects |
 | **Policies & Gates** (`app/Policies/`) | Fine-grained resource authorization (IDOR prevention: e.g., Teacher owns Section, Student owns LeaveRequest) | Mutating models |
-| **Events / Notifications** (`app/Events/`, `app/Notifications/`) | Decoupled shortage alerts (database + optional mail), leave decision notifications | Tightly coupling SMTP failures to database commits |
+| **Events / Notifications** (`app/Events/`, `app/Notifications/`) | Decoupled **Email-only** (`['mail']`) shortage alerts and leave updates sent **only** to users with a non-empty `email` (silently skipped otherwise; no in-app or other channels) | Tightly coupling SMTP failures to database commits or sending non-email notifications |
 
 ---
 
@@ -102,8 +102,7 @@ app/
 │   │   │   ├── StudentAttendanceController.php
 │   │   │   ├── StudentDashboardController.php
 │   │   │   └── StudentLeaveController.php
-│   │   ├── Auth/                        # Breeze controllers (customized for Student self-reg)
-│   │   ├── NotificationController.php
+│   │   ├── Auth/                        # Breeze controllers (customized for ID/Email login & Student self-reg)
 │   │   └── ProfileController.php
 │   ├── Middleware/
 │   │   ├── EnsureAccountIsActive.php
@@ -131,8 +130,9 @@ app/
 │   ├── Semester.php
 │   └── User.php
 ├── Notifications/
-│   ├── AttendanceShortageNotification.php
-│   └── LeaveRequestStatusNotification.php
+│   ├── AttendanceShortageNotification.php    # Email-only when user has email
+│   ├── LeaveRequestSubmittedNotification.php # Email-only when teacher has email
+│   └── LeaveRequestStatusNotification.php    # Email-only when student has email
 ├── Policies/
 │   ├── AttendancePolicy.php
 │   ├── ClassSessionPolicy.php
@@ -228,7 +228,7 @@ To keep routing clean and auditable, `routes/web.php` delegates role portals to 
 | `routes/admin.php` | `/admin` | `admin.` | `auth`, `active`, `role:admin` |
 | `routes/teacher.php` | `/teacher` | `teacher.` | `auth`, `active`, `role:teacher` |
 | `routes/student.php` | `/student` | `student.` | `auth`, `active`, `role:student` |
-| `routes/web.php` | `/` | Root redirect + `/dashboard` (role dispatcher) + `/notifications` + `/profile` | `auth`, `active` |
+| `routes/web.php` | `/` | Root redirect + `/dashboard` (role dispatcher) + `/profile` | `auth`, `active` |
 
 The `/dashboard` route dispatches authenticated users automatically to their role portal (`admin.dashboard`, `teacher.dashboard`, or `student.dashboard`), eliminating broken cross-role links.
 
@@ -246,7 +246,7 @@ sequenceDiagram
     participant MarkSvc as AttendanceMarkingService
     participant DB as MySQL Transaction
     participant ShortSvc as ShortageDetectionService
-    participant Notify as Notifications (DB + Mail)
+    participant Notify as Mailer (Email-Only if User Has Email)
 
     Teacher->>Ctrl: POST /teacher/sessions/{session}/attendance
     Ctrl->>Req: Sanitize & validate statuses + enrolled student IDs
@@ -261,8 +261,8 @@ sequenceDiagram
     MarkSvc->>DB: Commit Transaction
     MarkSvc->>ShortSvc: evaluateAffectedStudents(section, studentIds)
     ShortSvc->>ShortSvc: Recalculate % per student
-    alt Attendance < 75.00% and alert not already sent for threshold state
-        ShortSvc->>Notify: Dispatch AttendanceShortageNotification
+    alt Attendance < 75.00% AND student has email AND cooldown elapsed
+        ShortSvc->>Notify: Send AttendanceShortageNotification (Mail only)
     end
     Ctrl-->>Teacher: Redirect with success toast & summary
 ```
@@ -275,7 +275,7 @@ sequenceDiagram
     participant LeaveSvc as LeaveRequestService
     participant DB as MySQL Transaction
     participant ShortSvc as ShortageDetectionService
-    participant Notify as LeaveRequestStatusNotification
+    participant Notify as LeaveRequestStatusNotification (Email-Only)
 
     Teacher->>LeaveSvc: approve(leaveRequest, reviewer, remarks)
     LeaveSvc->>DB: Begin Transaction
@@ -287,7 +287,9 @@ sequenceDiagram
     end
     LeaveSvc->>DB: Commit Transaction
     LeaveSvc->>ShortSvc: Re-evaluate student shortage status
-    LeaveSvc->>Notify: Notify student of decision (DB + Mail)
+    opt Student has an email address on file
+        LeaveSvc->>Notify: Send email decision notification
+    end
 ```
 
 ---
