@@ -2,7 +2,7 @@
 
 > **Project**: **UniTrack: University Student Attendance Management System**
 > **Academic Context**: Web Engineering (SEN304) — Semester Project (Unified Full-Stack Build)
-> **Status**: Planning & Blueprint Complete — **Do NOT scaffold or start coding until explicitly instructed to begin Phase 1.**
+> **Status**: Active Implementation — **Phase 1 In Progress (`1.1` & `1.2` Done; awaiting go-ahead for `1.3`)**
 
 This file is the authoritative entrypoint for every AI coding agent and human engineer contributing to **UniTrack**. Read this file and all linked rule/architecture documents **before** creating, modifying, or deleting any code.
 

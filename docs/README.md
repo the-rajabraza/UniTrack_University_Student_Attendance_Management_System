@@ -4,7 +4,7 @@
 > **Course Context**: Web Engineering (SEN304) — Semester Project
 > **Architecture**: Modular Repository-Based MVC + Service Layer (Laravel 13, Eloquent ORM, MySQL 8.4)
 > **Frontend**: Blade Components, Tailwind CSS v4 (Dark Cozy Academic Blue & White Theme), Alpine.js, Chart.js, Vite + Bun
-> **Current Stage**: Blueprint & Planning Complete (`Phase 0` — Documentation Ready; Project Scaffolding Pending Approval)
+> **Current Stage**: Active Implementation (`Phase 1` In Progress — `1.1` & `1.2` Done; `1.3` Next)
 
 ---
 
@@ -84,7 +84,7 @@ Every requirement from [UniTrack_University_Student_Attendance_Management_System
 
 | Phase | Title | Sub-Phases | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | Foundation, Laravel 13, Laragon MySQL & Bun/Vite Setup | `1.1` – `1.5` | `Not Started` |
+| **Phase 1** | Foundation, Laravel 13, Laragon MySQL & Bun/Vite Setup | `1.1` – `1.5` | `In Progress (1.1, 1.2 Done)` |
 | **Phase 2** | Database Schema, Migrations, Eloquent Models & Seeders | `2.1` – `2.4` | `Not Started` |
 | **Phase 3** | Authentication (Breeze), Student Self-Registration & RBAC | `3.1` – `3.4` | `Not Started` |
 | **Phase 4** | Dark Cozy Academic Design System, Fluid Shell & Strict Inputs | `4.1` – `4.4` | `Not Started` |

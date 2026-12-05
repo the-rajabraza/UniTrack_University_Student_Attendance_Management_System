@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 1.1: Safe Laravel 13 Initialization (Preserving Docs & Proposal)
+## Sub-Phase 1.1: Safe Laravel 13 Initialization (Preserving Docs & Proposal) — [DONE]
 
 ### Objective
 Scaffold the latest stable **Laravel 13 (`^13.0`)** via Composer without overwriting `AGENTS.md`, `docs/`, or `UniTrack_University_Student_Attendance_Management_System.docx`.
@@ -30,7 +30,7 @@ Scaffold the latest stable **Laravel 13 (`^13.0`)** via Composer without overwri
 
 ---
 
-## Sub-Phase 1.2: Laragon MySQL 8.4 Dual-Database & Environment Setup
+## Sub-Phase 1.2: Laragon MySQL 8.4 Dual-Database & Environment Setup — [DONE]
 
 ### Objective
 Configure `.env`, `.env.example`, and `phpunit.xml` for Laragon MySQL 8.4 with isolated development (`unitrack_db`) and testing (`unitrack_test`) databases.
@@ -122,8 +122,8 @@ Establish the Repository-MVC directory skeleton, register `RepositoryServiceProv
 
 ## Phase 1 Exit Gate
 
-- [ ] Laravel 13 running on PHP 8.3+ in Laragon workspace; `AGENTS.md`, `docs/`, and `.docx` preserved.
-- [ ] Both `unitrack_db` and `unitrack_test` operational in MySQL 8.4.
+- [x] Laravel 13 running on PHP 8.3+ in Laragon workspace; `AGENTS.md`, `docs/`, and `.docx` preserved.
+- [x] Both `unitrack_db` and `unitrack_test` operational in MySQL 8.4.
 - [ ] `bun install` and `bun run build` green; Tailwind v4 + Alpine.js + Chart.js configured; no `package-lock.json`.
 - [ ] `pint.json`, `config/unitrack.php`, `RepositoryServiceProvider`, `BaseRepository`, `SecurityHeaders`, and `SanitizesInput` created with full PHPDoc and strict types.
 - [ ] `./vendor/bin/pint --test` exits `0`.
