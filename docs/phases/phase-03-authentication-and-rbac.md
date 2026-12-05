@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 3.1: Laravel Breeze (Blade Stack) Installation & Bun Lockfile Hygiene
+## Sub-Phase 3.1: Laravel Breeze (Blade Stack) Installation & Bun Lockfile Hygiene — [DONE]
 
 ### Objective
 Scaffold official Laravel Breeze Blade authentication without introducing Bootstrap or leaving behind `npm` artifacts.
@@ -28,7 +28,7 @@ Scaffold official Laravel Breeze Blade authentication without introducing Bootst
 
 ---
 
-## Sub-Phase 3.2: RBAC Middleware, Role Dispatcher, Gates & Resource Policies
+## Sub-Phase 3.2: RBAC Middleware, Role Dispatcher, Gates & Resource Policies — [DONE]
 
 ### Objective
 Enforce zero-trust role separation and fine-grained IDOR prevention across Admin, Teacher, and Student portals.
@@ -61,7 +61,7 @@ Enforce zero-trust role separation and fine-grained IDOR prevention across Admin
 
 ---
 
-## Sub-Phase 3.3: Hardened Student Self-Registration, Identifier Login & Profile Security
+## Sub-Phase 3.3: Hardened Student Self-Registration, Identifier Login & Profile Security — [DONE]
 
 ### Objective
 Customize Breeze login & registration so users authenticate smoothly via **Roll Number, Employee ID, or optional Email**, students can self-register cleanly with `email` optional while making privilege escalation mathematically impossible, and users can add/update/remove their optional `email` on Profile settings to control email notifications.
@@ -97,7 +97,7 @@ Customize Breeze login & registration so users authenticate smoothly via **Roll 
 
 ---
 
-## Sub-Phase 3.4: Dark Cozy Auth UI, Rate Limiters & Auth Verification
+## Sub-Phase 3.4: Dark Cozy Auth UI, Rate Limiters & Auth Verification — [DONE]
 
 ### Objective
 Redesign Breeze's default light auth screens into UniTrack's cohesive **Dark Cozy Academic Blue & White** theme and enable authentication rate limiters.
@@ -120,8 +120,8 @@ Redesign Breeze's default light auth screens into UniTrack's cohesive **Dark Coz
 
 ## Phase 3 Exit Gate
 
-- [ ] Breeze Blade installed cleanly under Bun with zero `npm` lockfiles or Bootstrap artifacts.
-- [ ] `EnsureAccountIsActive` and `EnsureUserHasRole` middleware + all 9 Policies implemented and registered.
-- [ ] Student self-registration forces `student` role server-side and validates all fields strictly.
-- [ ] All auth pages follow the Dark Cozy Blue & White academic theme and render cleanly on mobile and desktop.
-- [ ] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.
+- [x] Breeze Blade installed cleanly under Bun with zero `npm` lockfiles or Bootstrap artifacts.
+- [x] `EnsureAccountIsActive` and `EnsureUserHasRole` middleware + all 9 Policies implemented and registered.
+- [x] Student self-registration forces `student` role server-side and validates all fields strictly.
+- [x] All auth pages follow the Dark Cozy Blue & White academic theme and render cleanly on mobile and desktop.
+- [x] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.

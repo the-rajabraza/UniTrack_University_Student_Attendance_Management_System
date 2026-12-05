@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Bootstraps global UniTrack framework invariants, Eloquent strictness,
@@ -36,7 +39,26 @@ final class AppServiceProvider extends ServiceProvider
 
         Paginator::useTailwind();
 
+        Password::defaults(static function (): Password {
+            return Password::min(8)
+                ->mixedCase()
+                ->numbers()
+                ->symbols();
+        });
+
+        $this->configureGates();
         $this->configureRateLimiting();
+    }
+
+    /**
+     * Define coarse-grained RBAC capability Gates across UniTrack portals.
+     */
+    private function configureGates(): void
+    {
+        Gate::define('manage-academic-catalog', static fn (User $user): bool => $user->isAdmin());
+        Gate::define('override-attendance', static fn (User $user): bool => $user->isAdmin());
+        Gate::define('view-university-reports', static fn (User $user): bool => $user->isAdmin());
+        Gate::define('mark-attendance', static fn (User $user): bool => $user->isAdmin() || $user->isTeacher());
     }
 
     /**

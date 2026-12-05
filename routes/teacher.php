@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Teacher\TeacherDashboardController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Teacher Portal Routes (`/teacher`, name prefix `teacher.`)
 |--------------------------------------------------------------------------
 |
-| Populated in Phase 3 (RBAC guard), Phase 6 (Class Sessions & Bulk Marking),
-| Phase 7 (Leave Review Queue), and Phase 8 (Teacher Dashboard & Reports).
+| Protected globally in `bootstrap/app.php` by `['web', 'auth', 'active', 'role:teacher']`.
 |
 */
+
+Route::get('/dashboard', TeacherDashboardController::class)->name('dashboard');

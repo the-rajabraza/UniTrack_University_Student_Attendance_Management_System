@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Database\Eloquent\Model;
 
 it('attaches defensive security headers to web responses', function (): void {
-    $response = $this->get('/');
+    $response = $this->get(route('login'));
 
     $response->assertOk()
         ->assertHeader('X-Content-Type-Options', 'nosniff')
@@ -15,7 +15,7 @@ it('attaches defensive security headers to web responses', function (): void {
 });
 
 it('attaches strict-transport-security header over https requests', function (): void {
-    $response = $this->get('https://unitrack.test/');
+    $response = $this->get('https://unitrack.test/login');
 
     $response->assertOk()
         ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

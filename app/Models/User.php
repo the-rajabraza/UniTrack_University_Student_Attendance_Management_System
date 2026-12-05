@@ -54,6 +54,14 @@ class User extends Authenticatable
     ];
 
     /**
+     * Always eager-load the tiny 3-row `role` relation so RBAC middleware, Gates,
+     * and Policies never trigger strict lazy-loading violations.
+     *
+     * @var list<string>
+     */
+    protected $with = ['role'];
+
+    /**
      * Attributes hidden from array / JSON serialization.
      *
      * @var list<string>

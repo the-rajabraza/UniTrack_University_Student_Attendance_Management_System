@@ -66,4 +66,17 @@
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
     }
+
+    /* Respect reduced-motion accessibility preferences */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }

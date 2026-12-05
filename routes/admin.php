@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AdminDashboardController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Administrator Portal Routes (`/admin`, name prefix `admin.`)
 |--------------------------------------------------------------------------
 |
-| Populated in Phase 3 (RBAC guard), Phase 5 (Users & Academic CRUD),
-| Phase 6 (Attendance Overrides & Audits), and Phase 8 (Dashboards & Reports).
+| Protected globally in `bootstrap/app.php` by `['web', 'auth', 'active', 'role:admin']`.
 |
 */
+
+Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
