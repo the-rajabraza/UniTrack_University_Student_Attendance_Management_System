@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories\Contracts;
+
+use App\Enums\EnrollmentStatus;
+use App\Models\Enrollment;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Persistence contract for student section enrollments.
+ */
+interface EnrollmentRepositoryInterface
+{
+    /**
+     * Retrieve the full enrollment roster for a section with student and department loaded.
+     *
+     * @return Collection<int, Enrollment>
+     */
+    public function getRosterForSection(int $sectionId): Collection;
+
+    /**
+     * Count currently active enrollments in a section (for capacity checks).
+     */
+    public function countActiveForSection(int $sectionId): int;
+
+    /**
+     * Locate a specific student's enrollment row in a section if present.
+     */
+    public function findBySectionAndStudent(int $sectionId, int $studentId): ?Enrollment;
+
+    /**
+     * Return student IDs from the provided list that already have an enrollment row in the section.
+     *
+     * @param  list<int> $studentIds
+     * @return list<int>
+     */
+    public function getExistingStudentIdsForSection(int $sectionId, array $studentIds): array;
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    public function create(array $attributes): Enrollment;
+
+    /**
+     * Bulk-insert multiple enrollment rows inside an active DB transaction.
+     *
+     * @param list<array<string, mixed>> $rows
+     */
+    public function bulkInsert(array $rows): void;
+
+    public function updateStatus(Enrollment $enrollment, EnrollmentStatus $status): Enrollment;
+}

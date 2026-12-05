@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 5.1: Repository Contracts & Eloquent Implementations (Core Catalog & Users)
+## Sub-Phase 5.1: Repository Contracts & Eloquent Implementations (Core Catalog & Users) — [DONE]
 
 ### Objective
 Build and bind all catalog and user repositories so Services and Controllers stay 100% decoupled from raw Eloquent queries.
@@ -36,7 +36,7 @@ Build and bind all catalog and user repositories so Services and Controllers sta
 
 ---
 
-## Sub-Phase 5.2: Admin User Management CRUD (Admins, Teachers & Students)
+## Sub-Phase 5.2: Admin User Management CRUD (Admins, Teachers & Students) — [DONE]
 
 ### Objective
 Enable Administrators to create, search, filter, edit, and activate/deactivate Admins, Teachers, and Students cleanly while protecting referential integrity and self-lockout.
@@ -59,7 +59,7 @@ Enable Administrators to create, search, filter, edit, and activate/deactivate A
 
 ---
 
-## Sub-Phase 5.3: Departments, Semesters & Courses CRUD
+## Sub-Phase 5.3: Departments, Semesters & Courses CRUD — [DONE]
 
 ### Objective
 Deliver clean Admin management for the academic hierarchy (`Department -> Course` and `Semester`).
@@ -87,7 +87,7 @@ Deliver clean Admin management for the academic hierarchy (`Department -> Course
 
 ---
 
-## Sub-Phase 5.4: Sections, Teacher Assignment & Student Enrollments
+## Sub-Phase 5.4: Sections, Teacher Assignment & Student Enrollments — [DONE]
 
 ### Objective
 Enable Administrators to instantiate course sections per semester, assign active Teachers, and enroll/drop Students (individually or in bulk) with capacity and duplicate safeguards.
@@ -118,8 +118,8 @@ Enable Administrators to instantiate course sections per semester, assign active
 
 ## Phase 5 Exit Gate
 
-- [ ] All 7 catalog/user repository interfaces & Eloquent implementations bound and N+1-free.
-- [ ] Full Admin CRUD working for Users, Departments, Semesters, Courses, Sections, Teacher Assignments, and Single/Bulk Enrollments.
-- [ ] Every input uses strict type-locked controls client-side and sanitized `FormRequest` validation server-side.
-- [ ] Responsive dark UI verified on mobile and desktop viewports.
-- [ ] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.
+- [x] All 7 catalog/user repository interfaces & Eloquent implementations bound and N+1-free.
+- [x] Full Admin CRUD working for Users, Departments, Semesters, Courses, Sections, Teacher Assignments, and Single/Bulk Enrollments.
+- [x] Every input uses strict type-locked controls client-side and sanitized `FormRequest` validation server-side.
+- [x] Responsive dark UI verified on mobile and desktop viewports.
+- [x] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.

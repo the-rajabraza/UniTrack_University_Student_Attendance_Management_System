@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Eloquent implementation of `UserRepositoryInterface`.
@@ -20,11 +23,6 @@ final class EloquentUserRepository extends BaseRepository implements UserReposit
         return User::query();
     }
 
-    /**
-     * Resolve login identifier:
-     * - Contains `@` -> match normalized lowercase `email` (where non-null)
-     * - Otherwise    -> match normalized uppercase `roll_number` OR `employee_id`
-     */
     public function findByLoginIdentifier(string $identifier): ?User
     {
         $trimmed = trim($identifier);
@@ -50,15 +48,53 @@ final class EloquentUserRepository extends BaseRepository implements UserReposit
             ->first();
     }
 
+    public function paginateFiltered(array $filters = [], ?int $perPage = null): LengthAwarePaginator
+    {
+        $query = $this->query()->with(['role', 'department']);
+
+        $search = isset($filters['search']) ? trim((string) $filters['search']) : '';
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+            $query->where(static function (Builder $builder) use ($like): void {
+                $builder->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('roll_number', 'like', $like)
+                    ->orWhere('employee_id', 'like', $like);
+            });
+        }
+
+        $roleSlug = isset($filters['role']) ? trim((string) $filters['role']) : '';
+        if ($roleSlug !== '' && UserRole::tryFrom($roleSlug) !== null) {
+            $query->whereHas('role', static function (Builder $roleQuery) use ($roleSlug): void {
+                $roleQuery->where('slug', $roleSlug);
+            });
+        }
+
+        if (! empty($filters['department_id'])) {
+            $query->where('department_id', (int) $filters['department_id']);
+        }
+
+        $status = $filters['status'] ?? null;
+        if ($status === 'active') {
+            $query->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        $query->orderByDesc('created_at')->orderBy('name');
+
+        return $this->paginateQuery($query, $perPage);
+    }
+
     public function create(array $attributes): User
     {
         /** @var User $user */
         $user = $this->query()->create($attributes);
 
-        return $user->loadMissing('role');
+        return $user->loadMissing(['role', 'department']);
     }
 
-    public function updateProfile(User $user, array $attributes): User
+    public function update(User $user, array $attributes): User
     {
         $originalEmail = $user->email;
 
@@ -70,7 +106,12 @@ final class EloquentUserRepository extends BaseRepository implements UserReposit
 
         $user->save();
 
-        return $user;
+        return $user->loadMissing(['role', 'department']);
+    }
+
+    public function updateProfile(User $user, array $attributes): User
+    {
+        return $this->update($user, $attributes);
     }
 
     public function recordLastLogin(User $user): void
@@ -78,5 +119,59 @@ final class EloquentUserRepository extends BaseRepository implements UserReposit
         $user->forceFill([
             'last_login_at' => now(),
         ])->save();
+    }
+
+    public function getActiveTeachers(): Collection
+    {
+        return $this->query()
+            ->with(['department'])
+            ->active()
+            ->withRole(UserRole::Teacher)
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function findActiveTeacherById(int $id): ?User
+    {
+        return $this->query()
+            ->active()
+            ->withRole(UserRole::Teacher)
+            ->find($id);
+    }
+
+    public function getActiveStudentsNotEnrolledIn(int $sectionId, ?string $search = null): Collection
+    {
+        $query = $this->query()
+            ->with(['department'])
+            ->active()
+            ->withRole(UserRole::Student)
+            ->whereDoesntHave('enrollments', static function (Builder $enrollmentQuery) use ($sectionId): void {
+                $enrollmentQuery->where('section_id', $sectionId);
+            });
+
+        $trimmed = $search !== null ? trim($search) : '';
+        if ($trimmed !== '') {
+            $like = '%' . $trimmed . '%';
+            $query->where(static function (Builder $builder) use ($like): void {
+                $builder->where('name', 'like', $like)
+                    ->orWhere('roll_number', 'like', $like)
+                    ->orWhere('email', 'like', $like);
+            });
+        }
+
+        return $query->orderBy('roll_number')->limit(200)->get();
+    }
+
+    public function findActiveStudentsByIds(array $studentIds): Collection
+    {
+        if ($studentIds === []) {
+            return new Collection;
+        }
+
+        return $this->query()
+            ->active()
+            ->withRole(UserRole::Student)
+            ->whereIn('id', $studentIds)
+            ->get();
     }
 }
