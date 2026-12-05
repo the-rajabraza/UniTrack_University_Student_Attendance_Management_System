@@ -8,6 +8,7 @@ use App\Enums\UserRole;
 use App\Http\Requests\Concerns\SanitizesInput;
 use App\Models\Section;
 use App\Models\User;
+use App\Repositories\Contracts\EnrollmentRepositoryInterface;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,8 @@ use Illuminate\Validation\Rule;
 final class UpdateSectionRequest extends FormRequest
 {
     use SanitizesInput;
+
+    private ?int $cachedActiveEnrollmentsCount = null;
 
     public function authorize(): bool
     {
@@ -42,6 +45,7 @@ final class UpdateSectionRequest extends FormRequest
         /** @var Section|null $section */
         $section = $this->route('section');
         $sectionId = $section?->id;
+        $minCapacity = max(1, $this->activeEnrollmentsCount());
 
         return [
             'course_id' => ['required', 'integer', 'regex:/^\d+$/', Rule::exists('courses', 'id')],
@@ -77,7 +81,7 @@ final class UpdateSectionRequest extends FormRequest
                     ->ignore($sectionId),
             ],
             'room' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9\s-]+$/'],
-            'capacity' => ['required', 'integer', 'regex:/^\d+$/', 'min:1', 'max:500'],
+            'capacity' => ['required', 'integer', 'regex:/^\d+$/', 'min:' . $minCapacity, 'max:500'],
             'schedule_summary' => ['nullable', 'string', 'max:120'],
             'is_active' => ['boolean'],
         ];
@@ -88,10 +92,32 @@ final class UpdateSectionRequest extends FormRequest
      */
     public function messages(): array
     {
+        $activeCount = $this->activeEnrollmentsCount();
+
         return [
             'name.unique' => 'A section with this name already exists for the selected course and semester.',
             'capacity.integer' => 'Section capacity must be a whole number between 1 and 500.',
             'capacity.regex' => 'Section capacity must contain digits only.',
+            'capacity.min' => $activeCount > 0
+                ? sprintf('Section capacity cannot be lower than the %d currently active enrolled student(s).', $activeCount)
+                : 'Section capacity must be at least 1.',
         ];
+    }
+
+    /**
+     * Resolve and memoize the active enrollment count for the section being updated.
+     */
+    private function activeEnrollmentsCount(): int
+    {
+        if ($this->cachedActiveEnrollmentsCount !== null) {
+            return $this->cachedActiveEnrollmentsCount;
+        }
+
+        /** @var Section|null $section */
+        $section = $this->route('section');
+
+        return $this->cachedActiveEnrollmentsCount = $section !== null
+            ? app(EnrollmentRepositoryInterface::class)->countActiveForSection($section->id)
+            : 0;
     }
 }

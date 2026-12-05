@@ -30,7 +30,20 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <x-form.code-input name="name" label="Section Name" mode="code" :maxlength="30" :value="$section->name" required />
                     <x-form.text-input name="room" label="Room / Lab" optionalTag="(Optional)" maxlength="50" :value="$section->room" />
-                    <x-form.numeric-input name="capacity" label="Seat Capacity" :value="$section->capacity" :min="1" :max="500" :maxlength="3" hint="Digits only (1–500)" required />
+                    @php
+                        $activeEnrolled = (int) $section->active_enrollments_count;
+                        $minCapacity = max(1, $activeEnrolled);
+                    @endphp
+                    <x-form.numeric-input
+                        name="capacity"
+                        label="Seat Capacity"
+                        :value="$section->capacity"
+                        :min="$minCapacity"
+                        :max="500"
+                        :maxlength="3"
+                        :hint="$activeEnrolled > 0 ? 'Min ' . $minCapacity . '–500 (' . $activeEnrolled . ' active enrolled)' : 'Digits only (1–500)'"
+                        required
+                    />
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

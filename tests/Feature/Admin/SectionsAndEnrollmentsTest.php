@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use App\Enums\EnrollmentStatus;
+use App\Exceptions\InvalidDomainTransitionException;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Section;
 use App\Models\Semester;
 use App\Models\User;
+use App\Services\Academic\SectionService;
 
 it('validates teacher role assignment, numeric capacity, and unique section naming', function (): void {
     $admin = User::factory()->admin()->create();
@@ -133,4 +135,81 @@ it('bulk-enrolls 10 students atomically, blocks duplicates and capacity overflow
             'student_ids' => [$teacher->id],
         ])
         ->assertSessionHasErrors('student_ids.0');
+});
+
+it('prevents lowering section capacity below the number of active enrolled students', function (): void {
+    $admin = User::factory()->admin()->create();
+    $section = Section::factory()->create(['capacity' => 10]);
+    $students = User::factory()->student()->count(5)->create();
+
+    foreach ($students as $student) {
+        Enrollment::factory()->create([
+            'section_id' => $section->id,
+            'student_id' => $student->id,
+            'status' => EnrollmentStatus::Active,
+        ]);
+    }
+
+    // Edit form displays active enrollment floor hint
+    $this->actingAs($admin)
+        ->get(route('admin.sections.edit', $section))
+        ->assertOk()
+        ->assertSee('Min 5–500 (5 active enrolled)');
+
+    // Lowering capacity to 4 when 5 active students are enrolled must fail validation
+    $this->actingAs($admin)
+        ->put(route('admin.sections.update', $section), [
+            'course_id' => $section->course_id,
+            'semester_id' => $section->semester_id,
+            'teacher_id' => $section->teacher_id,
+            'name' => $section->name,
+            'capacity' => '4',
+            'is_active' => '1',
+        ])
+        ->assertSessionHasErrors('capacity');
+
+    expect($section->fresh()?->capacity)->toBe(10);
+
+    // Direct service invocation also rejects capacity below active enrollment count
+    expect(fn (): Section => app(SectionService::class)->update($section, [
+        'course_id' => $section->course_id,
+        'semester_id' => $section->semester_id,
+        'teacher_id' => $section->teacher_id,
+        'name' => $section->name,
+        'capacity' => 4,
+        'is_active' => true,
+    ]))->toThrow(InvalidDomainTransitionException::class);
+
+    // Lowering capacity to exact active count (5) succeeds
+    $this->actingAs($admin)
+        ->put(route('admin.sections.update', $section), [
+            'course_id' => $section->course_id,
+            'semester_id' => $section->semester_id,
+            'teacher_id' => $section->teacher_id,
+            'name' => $section->name,
+            'capacity' => '5',
+            'is_active' => '1',
+        ])
+        ->assertRedirect(route('admin.sections.show', $section))
+        ->assertSessionHasNoErrors();
+
+    expect($section->fresh()?->capacity)->toBe(5);
+
+    // After dropping 1 student (active becomes 4), lowering capacity to 4 now succeeds
+    $enrollment = Enrollment::query()->where('section_id', $section->id)->firstOrFail();
+    $enrollment->update(['status' => EnrollmentStatus::Dropped]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.sections.update', $section), [
+            'course_id' => $section->course_id,
+            'semester_id' => $section->semester_id,
+            'teacher_id' => $section->teacher_id,
+            'name' => $section->name,
+            'capacity' => '4',
+            'is_active' => '1',
+        ])
+        ->assertRedirect(route('admin.sections.show', $section))
+        ->assertSessionHasNoErrors();
+
+    expect($section->fresh()?->capacity)->toBe(4);
 });

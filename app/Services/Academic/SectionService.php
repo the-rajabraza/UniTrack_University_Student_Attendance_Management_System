@@ -12,6 +12,7 @@ use App\Models\Semester;
 use App\Models\User;
 use App\Repositories\Contracts\CourseRepositoryInterface;
 use App\Repositories\Contracts\DepartmentRepositoryInterface;
+use App\Repositories\Contracts\EnrollmentRepositoryInterface;
 use App\Repositories\Contracts\SectionRepositoryInterface;
 use App\Repositories\Contracts\SemesterRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
@@ -30,6 +31,7 @@ final readonly class SectionService
         private SemesterRepositoryInterface $semesterRepository,
         private DepartmentRepositoryInterface $departmentRepository,
         private UserRepositoryInterface $userRepository,
+        private EnrollmentRepositoryInterface $enrollmentRepository,
     ) {}
 
     /**
@@ -101,6 +103,19 @@ final readonly class SectionService
 
             if ($teacherId !== null && $this->userRepository->findActiveTeacherById($teacherId) === null) {
                 throw new InvalidDomainTransitionException('Assigned instructor must be an active user with the Teacher role.');
+            }
+
+            $activeEnrollmentsCount = $this->enrollmentRepository->countActiveForSection($section->id);
+            $newCapacity = (int) $validated['capacity'];
+
+            if ($newCapacity < $activeEnrollmentsCount) {
+                throw new InvalidDomainTransitionException(
+                    sprintf(
+                        'Section capacity (%d) cannot be lower than the %d currently active enrolled student(s). Drop or complete enrollments first.',
+                        $newCapacity,
+                        $activeEnrollmentsCount,
+                    ),
+                );
             }
 
             return $this->sectionRepository->update($section, [
