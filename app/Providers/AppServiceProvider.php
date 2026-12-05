@@ -1,10 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
-class AppServiceProvider extends ServiceProvider
+/**
+ * Bootstraps global UniTrack framework invariants, Eloquent strictness,
+ * pagination defaults, and HTTP rate limiters.
+ */
+final class AppServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
@@ -19,6 +30,47 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Enforce N+1 lazy-loading protection, mass-assignment strictness, and
+        // missing-attribute guards across all non-production environments.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
+        Paginator::useTailwind();
+
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Register named rate limiters protecting authentication, leave submissions,
+     * and heavy CSV/PDF report exports against brute-force or abuse.
+     */
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('login', function (Request $request): Limit {
+            $identifier = mb_strtolower(trim((string) $request->input('login', '')));
+
+            return Limit::perMinute(5)->by($identifier . '|' . $request->ip());
+        });
+
+        RateLimiter::for('register', function (Request $request): Limit {
+            return Limit::perHour(5)->by((string) $request->ip());
+        });
+
+        RateLimiter::for('password-reset', function (Request $request): Limit {
+            $email = mb_strtolower(trim((string) $request->input('email', '')));
+
+            return Limit::perHour(5)->by($email . '|' . $request->ip());
+        });
+
+        RateLimiter::for('leave-submit', function (Request $request): Limit {
+            $actorKey = (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+            return Limit::perHour(10)->by($actorKey);
+        });
+
+        RateLimiter::for('exports', function (Request $request): Limit {
+            $actorKey = (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+            return Limit::perMinute(15)->by($actorKey);
+        });
     }
 }

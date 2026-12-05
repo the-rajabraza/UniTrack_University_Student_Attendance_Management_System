@@ -54,7 +54,7 @@ Configure `.env`, `.env.example`, and `phpunit.xml` for Laragon MySQL 8.4 with i
 
 ---
 
-## Sub-Phase 1.3: Bun-Only Frontend Pipeline, Vite & Tailwind CSS v4
+## Sub-Phase 1.3: Bun-Only Frontend Pipeline, Vite & Tailwind CSS v4 — [DONE]
 
 ### Objective
 Configure the Bun-first JavaScript pipeline with Vite, Tailwind CSS v4 (`@tailwindcss/vite`), Alpine.js, and Chart.js — with zero `npm` lockfiles and zero Bootstrap dependencies.
@@ -79,7 +79,7 @@ Configure the Bun-first JavaScript pipeline with Vite, Tailwind CSS v4 (`@tailwi
 
 ---
 
-## Sub-Phase 1.4: Laravel Pint, Pest & Core Backend Packages
+## Sub-Phase 1.4: Laravel Pint, Pest & Core Backend Packages — [DONE]
 
 ### Objective
 Install and configure official quality tooling (`laravel/pint`, `pestphp/pest`, `pestphp/pest-plugin-laravel`) and PDF reporting (`barryvdh/laravel-dompdf`).
@@ -100,7 +100,7 @@ Install and configure official quality tooling (`laravel/pint`, `pestphp/pest`, 
 
 ---
 
-## Sub-Phase 1.5: Modular Architecture Skeleton, Strict Eloquent Mode & Providers
+## Sub-Phase 1.5: Modular Architecture Skeleton, Strict Eloquent Mode & Providers — [DONE]
 
 ### Objective
 Establish the Repository-MVC directory skeleton, register `RepositoryServiceProvider`, enable Eloquent strict mode, and register HTTP security headers middleware.
@@ -124,7 +124,7 @@ Establish the Repository-MVC directory skeleton, register `RepositoryServiceProv
 
 - [x] Laravel 13 running on PHP 8.3+ in Laragon workspace; `AGENTS.md`, `docs/`, and `.docx` preserved.
 - [x] Both `unitrack_db` and `unitrack_test` operational in MySQL 8.4.
-- [ ] `bun install` and `bun run build` green; Tailwind v4 + Alpine.js + Chart.js configured; no `package-lock.json`.
-- [ ] `pint.json`, `config/unitrack.php`, `RepositoryServiceProvider`, `BaseRepository`, `SecurityHeaders`, and `SanitizesInput` created with full PHPDoc and strict types.
-- [ ] `./vendor/bin/pint --test` exits `0`.
-- [ ] `./vendor/bin/pest` exits `0`.
+- [x] `bun install` and `bun run build` green; Tailwind v4 + Alpine.js + Chart.js configured; no `package-lock.json`.
+- [x] `pint.json`, `config/unitrack.php`, `RepositoryServiceProvider`, `BaseRepository`, `SecurityHeaders`, and `SanitizesInput` created with full PHPDoc and strict types.
+- [x] `./vendor/bin/pint --test` exits `0`.
+- [x] `./vendor/bin/pest` exits `0`.
