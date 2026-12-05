@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 4.1: Tailwind CSS v4 Dark Academic Tokens, Fonts & Base Styles
+## Sub-Phase 4.1: Tailwind CSS v4 Dark Academic Tokens, Fonts & Base Styles — [DONE]
 
 ### Objective
 Establish the complete CSS-first design system so every future view consumes consistent semantic tokens with zero arbitrary hex duplication.
@@ -28,7 +28,7 @@ Establish the complete CSS-first design system so every future view consumes con
 
 ---
 
-## Sub-Phase 4.2: Universal Fluid Responsive App Shell (Sidebar, Mobile Drawer & Topbar)
+## Sub-Phase 4.2: Universal Fluid Responsive App Shell (Sidebar, Mobile Drawer & Topbar) — [DONE]
 
 ### Objective
 Build a calm, distraction-free, role-aware application layout that adapts seamlessly across compact phones (`320px`), tablets (`768px`), laptops (`1280px`), and ultrawide monitors (`2560px+`).
@@ -50,7 +50,7 @@ Build a calm, distraction-free, role-aware application layout that adapts seamle
 
 ---
 
-## Sub-Phase 4.3: Reusable Blade Component Library & Strict Type-Locked Inputs
+## Sub-Phase 4.3: Reusable Blade Component Library & Strict Type-Locked Inputs — [DONE]
 
 ### Objective
 Build a modular, well-documented Blade component kit so Phases 5–8 ship rapidly with uniform dark aesthetics, accessible touch targets, and built-in input type locking.
@@ -83,7 +83,7 @@ Build a modular, well-documented Blade component kit so Phases 5–8 ship rapidl
 
 ---
 
-## Sub-Phase 4.4: Branded Dark Custom Error Pages & Accessibility Polish
+## Sub-Phase 4.4: Branded Dark Custom Error Pages & Accessibility Polish — [DONE]
 
 ### Objective
 Deliver professional UniTrack dark error pages (Proposal Section 6 explicitly requires custom error pages) and shared dark pagination views.
@@ -104,8 +104,8 @@ Deliver professional UniTrack dark error pages (Proposal Section 6 explicitly re
 
 ## Phase 4 Exit Gate
 
-- [ ] Tailwind v4 dark academic `@theme` tokens & typography compiled via Bun.
-- [ ] Role-aware fluid app shell (desktop sidebar + mobile drawer + topbar + toast stack) verified across mobile, tablet, and desktop widths.
-- [ ] Complete Blade UI & strict type-locked input component kit created and documented.
-- [ ] All 5 custom error pages (`403`, `404`, `419`, `429`, `500`) and dark pagination view in place.
-- [ ] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.
+- [x] Tailwind v4 dark academic `@theme` tokens & typography compiled via Bun.
+- [x] Role-aware fluid app shell (desktop sidebar + mobile drawer + topbar + toast stack) verified across mobile, tablet, and desktop widths.
+- [x] Complete Blade UI & strict type-locked input component kit created and documented.
+- [x] All 5 custom error pages (`403`, `404`, `419`, `429`, `500`) and dark pagination view in place.
+- [x] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.

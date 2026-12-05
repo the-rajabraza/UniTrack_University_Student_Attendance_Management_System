@@ -6,9 +6,11 @@ namespace App\Providers;
 
 use App\Repositories\Contracts\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
+use App\Repositories\Contracts\SemesterRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\Eloquent\EloquentDepartmentRepository;
 use App\Repositories\Eloquent\EloquentRoleRepository;
+use App\Repositories\Eloquent\EloquentSemesterRepository;
 use App\Repositories\Eloquent\EloquentUserRepository;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,8 +30,9 @@ final class RepositoryServiceProvider extends ServiceProvider
     public array $bindings = [
         RoleRepositoryInterface::class => EloquentRoleRepository::class,
         DepartmentRepositoryInterface::class => EloquentDepartmentRepository::class,
+        SemesterRepositoryInterface::class => EloquentSemesterRepository::class,
         UserRepositoryInterface::class => EloquentUserRepository::class,
-        // Expanded in Phases 5.1, 6.1, and 7.1 for Semester, Course, Section, Enrollment,
+        // Expanded in Phases 5.1, 6.1, and 7.1 for Course, Section, Enrollment,
         // ClassSession, Attendance, AttendanceAudit, and LeaveRequest repositories.
     ];
 

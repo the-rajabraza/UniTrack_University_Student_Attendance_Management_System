@@ -4,7 +4,7 @@
 > **Course Context**: Web Engineering (SEN304) — Semester Project
 > **Architecture**: Modular Repository-Based MVC + Service Layer (Laravel 13, Eloquent ORM, MySQL 8.4)
 > **Frontend**: Blade Components, Tailwind CSS v4 (Dark Cozy Academic Blue & White Theme), Alpine.js, Chart.js, Vite + Bun
-> **Current Stage**: Active Implementation (`Phases 1–3` Complete — First Dark Auth & Portal Preview Live; `Phase 4` Ready Next)
+> **Current Stage**: Active Implementation (`Phases 1–4` Complete — Full Dark App Shell & UI Library Live; `Phase 5` Ready Next)
 
 ---
 
@@ -87,7 +87,7 @@ Every requirement from [UniTrack_University_Student_Attendance_Management_System
 | **Phase 1** | Foundation, Laravel 13, Laragon MySQL & Bun/Vite Setup | `1.1` – `1.5` | `Done` |
 | **Phase 2** | Database Schema, Migrations, Eloquent Models & Seeders | `2.1` – `2.4` | `Done` |
 | **Phase 3** | Authentication (Breeze), Student Self-Registration & RBAC | `3.1` – `3.4` | `Done` |
-| **Phase 4** | Dark Cozy Academic Design System, Fluid Shell & Strict Inputs | `4.1` – `4.4` | `Not Started` |
+| **Phase 4** | Dark Cozy Academic Design System, Fluid Shell & Strict Inputs | `4.1` – `4.4` | `Done` |
 | **Phase 5** | Academic Structure, User Management & Enrollment Modules | `5.1` – `5.4` | `Not Started` |
 | **Phase 6** | Attendance Engine, Sub-60s Bulk Marking, 24h Window & Audits | `6.1` – `6.4` | `Not Started` |
 | **Phase 7** | Leave Request Workflow, Attendance Sync & Email-Only Shortage Alerts | `7.1` – `7.4` | `Not Started` |

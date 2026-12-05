@@ -2,18 +2,34 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 
 /**
- * UniTrack Strict Client-Side Input Formatters & Type Guards.
+ * Navigation and shortcut keys always allowed on keydown inside strict inputs.
+ */
+const ALLOWED_CONTROL_KEYS = new Set([
+    'Backspace',
+    'Delete',
+    'Tab',
+    'Escape',
+    'Enter',
+    'ArrowLeft',
+    'ArrowRight',
+    'ArrowUp',
+    'ArrowDown',
+    'Home',
+    'End',
+]);
+
+/**
+ * UniTrack Strict Client-Side Input Formatters & Keydown Guards.
  *
- * Works alongside server-side Laravel FormRequest validation to prevent
- * invalid keystrokes/pastes in real time (digits-only integers, CSC-24S-050
- * auto-dash Student IDs, phone numbers, uppercase codes, and person names).
+ * Paired with server-side Laravel FormRequest sanitization & validation to block
+ * disallowed characters live on both keystroke and clipboard paste.
  */
 const inputFormatters = {
     /**
      * Format Student ID (`CSC-24S-050`) with automatic hyphens:
      * - Positions 1–3: 3 uppercase letters (`A-Z`) -> auto `-`
-     * - Positions 4–6: 3 uppercase alphanumeric chars (e.g. `24S` / `24F`) -> auto `-`
-     * - Positions 7–9: 3 digits only (`0-9`)
+     * - Positions 4–6: 3 uppercase alphanumeric batch chars (`24S` / `24F`) -> auto `-`
+     * - Positions 7–9: 3 digits strictly (`0-9`)
      *
      * @param {string} raw
      * @param {boolean} isDeleting
@@ -22,7 +38,6 @@ const inputFormatters = {
     studentId(raw, isDeleting = false) {
         const stripped = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-        // Segment 1: up to 3 capital letters only (reject leading numbers).
         let seg1 = '';
         let cursor = 0;
         while (cursor < stripped.length && seg1.length < 3) {
@@ -32,7 +47,6 @@ const inputFormatters = {
             }
         }
 
-        // Segment 2: up to 3 uppercase alphanumeric batch chars (e.g., 24S or S24).
         let seg2 = '';
         while (cursor < stripped.length && seg2.length < 3) {
             const ch = stripped[cursor++];
@@ -41,7 +55,6 @@ const inputFormatters = {
             }
         }
 
-        // Segment 3: up to 3 digits strictly (0-9).
         let seg3 = '';
         while (cursor < stripped.length && seg3.length < 3) {
             const ch = stripped[cursor++];
@@ -69,7 +82,7 @@ const inputFormatters = {
         return `${seg1}-${seg2}-${seg3}`;
     },
 
-    /** Strictly whole digits `0-9` (blocks letters, decimals, `e`, `+`, `-`). */
+    /** Strictly whole digits `0-9` (blocks letters, decimals, `e`, `+`, `-`, spaces). */
     integer(raw) {
         return raw.replace(/[^0-9]/g, '');
     },
@@ -81,7 +94,7 @@ const inputFormatters = {
         return `${leadingPlus}${digits}`;
     },
 
-    /** Person full names: letters, spaces, periods, hyphens, and apostrophes only. */
+    /** Person full names: Unicode letters, spaces, periods, hyphens, and apostrophes only. */
     personName(raw) {
         return raw.replace(/[^\p{L}\s.'-]/gu, '');
     },
@@ -90,10 +103,58 @@ const inputFormatters = {
     code(raw) {
         return raw.toUpperCase().replace(/[^A-Z0-9-]/g, '');
     },
+
+    /** Department short codes (`CSC`, `SEN`, `BDS`): uppercase `A-Z` and `0-9` only. */
+    alphaCode(raw) {
+        return raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    },
 };
 
+/**
+ * Reusable Alpine strict type-locked input controller.
+ * Blocks invalid single-character keystrokes immediately and sanitizes pastes.
+ */
 Alpine.data('strictInput', (mode, initialValue = '') => ({
-    value: initialValue,
+    value: String(initialValue ?? ''),
+
+    handleKeydown(event) {
+        if (event.ctrlKey || event.metaKey || event.altKey || ALLOWED_CONTROL_KEYS.has(event.key)) {
+            return;
+        }
+
+        // Only evaluate printable single characters.
+        if (event.key.length !== 1) {
+            return;
+        }
+
+        if (mode === 'integer' && !/^[0-9]$/.test(event.key)) {
+            event.preventDefault();
+            return;
+        }
+
+        if (mode === 'phone') {
+            const isLeadingPlus = event.key === '+' && event.target.selectionStart === 0 && !this.value.includes('+');
+            if (!/^[0-9]$/.test(event.key) && !isLeadingPlus) {
+                event.preventDefault();
+            }
+            return;
+        }
+
+        if (mode === 'alphaCode' && !/^[A-Za-z0-9]$/.test(event.key)) {
+            event.preventDefault();
+            return;
+        }
+
+        if (mode === 'code' && !/^[A-Za-z0-9-]$/.test(event.key)) {
+            event.preventDefault();
+            return;
+        }
+
+        if (mode === 'personName' && !/^[\p{L}\s.'-]$/u.test(event.key)) {
+            event.preventDefault();
+        }
+    },
+
     format(event) {
         const isDeleting = event?.inputType?.startsWith('delete') ?? false;
         const formatter = inputFormatters[mode];
@@ -105,6 +166,73 @@ Alpine.data('strictInput', (mode, initialValue = '') => ({
         const formatted = formatter(event.target.value, isDeleting);
         this.value = formatted;
         event.target.value = formatted;
+    },
+}));
+
+/**
+ * Live character counter controller for bounded textareas (e.g., leave reasons, remarks).
+ */
+Alpine.data('charCounter', (initialValue = '', maxLength = 1000) => ({
+    content: String(initialValue ?? ''),
+    max: Number(maxLength),
+
+    get count() {
+        return this.content.length;
+    },
+
+    get nearLimit() {
+        return this.max > 0 && this.count >= Math.floor(this.max * 0.9);
+    },
+}));
+
+/**
+ * Dismissible dark academic flash toast notification stack (`aria-live="polite"`).
+ */
+Alpine.data('toastStack', (initialToasts = []) => ({
+    toasts: Array.isArray(initialToasts)
+        ? initialToasts.map((toast, idx) => ({ id: `${Date.now()}-${idx}`, ...toast, visible: true }))
+        : [],
+
+    init() {
+        this.toasts.forEach((toast) => {
+            setTimeout(() => this.dismiss(toast.id), 5500);
+        });
+    },
+
+    dismiss(id) {
+        const item = this.toasts.find((toast) => toast.id === id);
+        if (item) {
+            item.visible = false;
+        }
+    },
+}));
+
+/**
+ * Responsive multi-viewport App Shell controller managing mobile drawer + desktop rail state.
+ */
+Alpine.data('appShell', () => ({
+    sidebarOpen: false,
+    sidebarCollapsed: false,
+
+    init() {
+        try {
+            this.sidebarCollapsed = window.localStorage.getItem('unitrack.sidebarCollapsed') === 'true';
+        } catch {
+            this.sidebarCollapsed = false;
+        }
+    },
+
+    toggleCollapse() {
+        this.sidebarCollapsed = !this.sidebarCollapsed;
+        try {
+            window.localStorage.setItem('unitrack.sidebarCollapsed', String(this.sidebarCollapsed));
+        } catch {
+            // Ignore private-browsing storage errors.
+        }
+    },
+
+    closeMobileDrawer() {
+        this.sidebarOpen = false;
     },
 }));
 

@@ -30,50 +30,27 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {{-- Full Name (Strict Person Name Filter) --}}
-            <div x-data="strictInput('personName', @js(old('name', '')))">
-                <label for="name" class="block text-sm font-medium text-ink-secondary mb-1.5">
-                    Full Name <span class="text-rose-400">*</span>
-                </label>
-                <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    x-model="value"
-                    @input="format($event)"
-                    required
-                    autofocus
-                    autocomplete="name"
-                    maxlength="120"
-                    placeholder="e.g. Hamza Ali"
-                    class="w-full min-h-[44px] rounded-[var(--radius-control)] bg-surface-input border border-border-strong px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted/70 focus:border-border-accent focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
-                />
-                @error('name')
-                    <p class="mt-1.5 text-xs font-medium text-rose-300" role="alert">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form.text-input
+                name="name"
+                label="Full Name"
+                mode="personName"
+                required
+                autofocus
+                autocomplete="name"
+                maxlength="120"
+                placeholder="e.g. Hamza Ali"
+            />
 
             {{-- Student ID (Auto-Dash CSC-24S-050 Mask) --}}
-            <div x-data="strictInput('studentId', @js(old('roll_number', '')))">
-                <label for="roll_number" class="block text-sm font-medium text-ink-secondary mb-1.5">
-                    Student ID <span class="text-rose-400">*</span>
-                </label>
-                <input
-                    id="roll_number"
-                    name="roll_number"
-                    type="text"
-                    x-model="value"
-                    @input="format($event)"
-                    required
-                    maxlength="11"
-                    autocomplete="username"
-                    placeholder="CSC-24S-050"
-                    class="w-full min-h-[44px] rounded-[var(--radius-control)] bg-surface-input border border-border-strong px-3.5 py-2.5 text-sm font-mono uppercase tracking-wider text-ink-primary placeholder:text-ink-muted/60 focus:border-border-accent focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
-                />
-                <p class="mt-1 text-[11px] text-ink-muted">Format: <span class="font-mono text-ink-secondary">CSC-24S-050</span> (hyphens insert automatically)</p>
-                @error('roll_number')
-                    <p class="mt-1 text-xs font-medium text-rose-300" role="alert">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form.code-input
+                name="roll_number"
+                label="Student ID"
+                mode="studentId"
+                required
+                autocomplete="username"
+                placeholder="CSC-24S-050"
+                hint="Format: CSC-24S-050 (hyphens insert automatically)"
+            />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -101,26 +78,11 @@
             </div>
 
             {{-- Optional Phone (Digits + Optional Leading + Only) --}}
-            <div x-data="strictInput('phone', @js(old('phone', '')))">
-                <label for="phone" class="block text-sm font-medium text-ink-secondary mb-1.5">
-                    Phone <span class="text-xs font-normal text-ink-muted">(Optional)</span>
-                </label>
-                <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    inputmode="tel"
-                    x-model="value"
-                    @input="format($event)"
-                    maxlength="16"
-                    autocomplete="tel"
-                    placeholder="+923001234567"
-                    class="w-full min-h-[44px] rounded-[var(--radius-control)] bg-surface-input border border-border-strong px-3.5 py-2.5 text-sm font-mono text-ink-primary placeholder:text-ink-muted/60 focus:border-border-accent focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition"
-                />
-                @error('phone')
-                    <p class="mt-1.5 text-xs font-medium text-rose-300" role="alert">{{ $message }}</p>
-                @enderror
-            </div>
+            <x-form.phone-input
+                name="phone"
+                label="Phone"
+                optionalTag="(Optional)"
+            />
         </div>
 
         {{-- Optional Email Address (Controls Email-Only Alerts) --}}

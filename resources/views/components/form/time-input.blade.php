@@ -1,0 +1,46 @@
+{{--
+    Dark native 24-hour time picker (`HH:MM`) for scheduling class sessions.
+    Props:
+    - $name (string): Input name & default ID.
+    - $id (string|null): Optional custom ID.
+    - $label (string|null): Optional field label.
+    - $value (string|null): Initial time string (`HH:MM`).
+    - $required (bool): Required flag.
+    - $hint (string|null): Optional helper text.
+--}}
+@props([
+    'name',
+    'id' => null,
+    'label' => null,
+    'value' => null,
+    'required' => false,
+    'hint' => null,
+])
+
+@php
+    $inputId = $id ?? $name;
+    $resolvedValue = (string) old($name, $value ?? '');
+    $hasError = $errors->has($name);
+    $borderClass = $hasError ? 'border-rose-500/70 focus:border-rose-400 focus:ring-rose-500/30' : 'border-border-strong focus:border-border-accent focus:ring-brand-500/30';
+@endphp
+
+<div>
+    @if ($label)
+        <x-form.label :for="$inputId" :value="$label" :required="$required" />
+    @endif
+
+    <input
+        id="{{ $inputId }}"
+        name="{{ $name }}"
+        type="time"
+        value="{{ $resolvedValue }}"
+        @required($required)
+        {{ $attributes->merge(['class' => "w-full min-h-[44px] rounded-[var(--radius-control)] bg-surface-input border px-3.5 py-2.5 text-sm font-mono text-ink-primary focus:outline-none focus:ring-2 transition {$borderClass}"]) }}
+    />
+
+    @if ($hint)
+        <p class="mt-1.5 text-xs text-ink-muted">{{ $hint }}</p>
+    @endif
+
+    <x-form.error :name="$name" />
+</div>
