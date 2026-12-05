@@ -82,7 +82,7 @@ All Blade views and components MUST consume semantic theme tokens rather than ra
 | :--- | :--- | :--- | :--- |
 | **Display & Headings** | `Plus Jakarta Sans` (`600`, `700`) | App brand, page titles, section headers, KPI values | `clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem)` for `h1`, tight tracking (`tracking-tight`) |
 | **UI & Body Copy** | `Inter` (`400`, `500`, `600`) | Navigation, forms, buttons, table body, descriptions | `0.875rem`–`1rem`, relaxed line-height (`leading-relaxed`) |
-| **Data & Codes** | `JetBrains Mono` (`500`, `600`) | Course codes (`SEN-304`), roll numbers (`FA24-BSE-042`), percentages (`82.50%`), timestamps | Always pair numbers with `tabular-nums` so columns align vertically with zero jitter |
+| **Data & Codes** | `JetBrains Mono` (`500`, `600`) | Course codes (`SEN-304`), student IDs (`CSC-24S-050`), percentages (`82.50%`), timestamps | Always pair numbers with `tabular-nums` so columns align vertically with zero jitter |
 
 - Load fonts cleanly via preconnected Google Fonts (`display=swap`, subset Latin only) OR self-hosted WOFF2 in `public/fonts/` for offline/zero-CLS performance.
 

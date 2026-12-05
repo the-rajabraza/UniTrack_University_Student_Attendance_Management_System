@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 2.1: Backed PHP 8.3 Enums & Custom Domain Exceptions
+## Sub-Phase 2.1: Backed PHP 8.3 Enums & Custom Domain Exceptions — [DONE]
 
 ### Objective
 Eliminate magic strings and ambiguous return values by establishing strongly typed Enums and domain exceptions used throughout models, requests, services, and Blade views.
@@ -28,7 +28,7 @@ Eliminate magic strings and ambiguous return values by establishing strongly typ
 
 ---
 
-## Sub-Phase 2.2: Core MySQL Migrations, Foreign Keys & Performance Indexes
+## Sub-Phase 2.2: Core MySQL Migrations, Foreign Keys & Performance Indexes — [DONE]
 
 ### Objective
 Author clean, well-commented, reversible Laravel migrations in exact dependency order matching [database-schema.md](../architecture/database-schema.md).
@@ -58,7 +58,7 @@ Author clean, well-commented, reversible Laravel migrations in exact dependency 
 
 ---
 
-## Sub-Phase 2.3: Eloquent Models, Relationships, Casts & Immutability Guards
+## Sub-Phase 2.3: Eloquent Models, Relationships, Casts & Immutability Guards — [DONE]
 
 ### Objective
 Implement all 11 Eloquent domain models with strict `$fillable` allowlists, Backed Enum casts, complete typed relationships, query scopes, and ORM-level audit immutability.
@@ -84,7 +84,7 @@ Implement all 11 Eloquent domain models with strict `$fillable` allowlists, Back
 
 ---
 
-## Sub-Phase 2.4: Factories & Realistic University Demo Seeders
+## Sub-Phase 2.4: Factories & Realistic University Demo Seeders — [DONE]
 
 ### Objective
 Build rich, realistic factories (with helpful state methods) and idempotent database seeders for instant local testing, UI development, and university project demonstration.
@@ -97,7 +97,7 @@ Build rich, realistic factories (with helpful state methods) and idempotent data
   - `AcademicDemoSeeder` (dev/demo only):
     - 3 Departments (`CS` Computer Science, `SE` Software Engineering, `DS` Data Science)
     - 2 Semesters (`SPR-2026` archived, `FALL-2026` active & current)
-    - 1 Admin (`ADM-0001` / `admin@unitrack.edu`), 4 Teachers (`FAC-1001`..`FAC-1004`, with & without optional email), 30 Students (`FA24-BSE-001`..`030`, majority with emails and ~6 intentionally with `email = null` so optional-email login and silent notification skipping are testable out-of-the-box!)
+    - 1 Admin (`ADM-0001` / `admin@unitrack.edu`), 4 Teachers (`FAC-1001`..`FAC-1004`, with & without optional email), 30 Students (`CSC-24S-001`..`BDS-25S-030` matching strict `XXX-24S-000` format, majority with emails and ~6 intentionally with `email = null` so optional-email login and silent notification skipping are testable out-of-the-box!)
     - 6 Courses (including `SEN-304 Web Engineering`), 6 active Sections, realistic Enrollments
     - 10–15 historical `ClassSession` records per section + realistic `Attendance` records (intentionally leaving ~5 students below `75%` so shortage watchlists, charts, and warnings demonstrate realistically!) + matching `AttendanceAudit` rows + sample `LeaveRequest` records (`pending`, `approved`, `rejected`).
   - `DatabaseSeeder` invoking `RoleSeeder` always and `AcademicDemoSeeder` when not in production.
@@ -110,9 +110,9 @@ Build rich, realistic factories (with helpful state methods) and idempotent data
 
 ## Phase 2 Exit Gate
 
-- [ ] All 6 Backed Enums and 4 Domain Exceptions created and tested.
-- [ ] All 11 domain tables + Laravel system tables migrate cleanly and roll back cleanly (no `notifications` table).
-- [ ] All 11 Eloquent models have strict `$fillable`, typed relationships, Enum casts, and full PHPDoc.
-- [ ] `AttendanceAudit` immutability verified by automated Pest test.
-- [ ] Realistic demo data seeds cleanly via `php artisan migrate:fresh --seed`.
-- [ ] `./vendor/bin/pint --test` and `./vendor/bin/pest` both exit `0`.
+- [x] All 6 Backed Enums and 4 Domain Exceptions created and tested.
+- [x] All 11 domain tables + Laravel system tables migrate cleanly and roll back cleanly (no `notifications` table).
+- [x] All 11 Eloquent models have strict `$fillable`, typed relationships, Enum casts, and full PHPDoc.
+- [x] `AttendanceAudit` immutability verified by automated Pest test.
+- [x] Realistic demo data seeds cleanly via `php artisan migrate:fresh --seed`.
+- [x] `./vendor/bin/pint --test` and `./vendor/bin/pest` both exit `0`.

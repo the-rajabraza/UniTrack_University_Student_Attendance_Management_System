@@ -71,7 +71,7 @@ Build a modular, well-documented Blade component kit so Phases 5–8 ship rapidl
   - `error.blade.php` (accessible inline rose error message)
   - `text-input.blade.php` (standard sanitized text / person-name mode blocking digits & HTML chars)
   - `numeric-input.blade.php` (**strict digits-only input**: `inputmode="numeric"`, `pattern="[0-9]*"`, live Alpine filter blocking letters, `e`, `+`, `-`, `.`, symbols on keypress AND paste, enforces `min`/`max`)
-  - `code-input.blade.php` (**auto-uppercase alphanumeric + hyphen input** for `SEN-304`, `FA24-BSE-042`, `CS`, `FALL-2026`, stripping invalid characters immediately)
+  - `code-input.blade.php` (**auto-uppercase alphanumeric + hyphen input** for `SEN-304`, `CS`, `FALL-2026`, plus dedicated **auto-dash `student-id` mode** enforcing `CSC-24S-050`: 3 capital letters -> auto `-` -> 3-char letter+number batch -> auto `-` -> 3 digits!)
   - `phone-input.blade.php` (`inputmode="tel"`, allows digits + optional leading `+` only, max 16 chars)
   - `select.blade.php` (dark styled select with custom chevron & clear focus ring)
   - `date-input.blade.php` & `time-input.blade.php` (dark native pickers with dynamic `min`/`max` bindings)

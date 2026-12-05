@@ -192,7 +192,7 @@ All Administrators, Teachers, and Students.
 | `department_id` | `BIGINT UNSIGNED` | NULL, FK -> `departments.id` (`SET NULL`) | Primary department (required for Students & Teachers) |
 | `name` | `VARCHAR(120)` | NOT NULL | Full name |
 | `email` | `VARCHAR(191)` | NULL, UNIQUE | Optional email (normalized lowercase; MySQL allows multiple `NULL`s; required only to receive Email notifications or self-service password reset) |
-| `roll_number` | `VARCHAR(32)` | NULL, UNIQUE | Required primary login ID for Students (e.g., `FA24-BSE-042`) |
+| `roll_number` | `VARCHAR(32)` | NULL, UNIQUE | Required primary login ID for Students in strict `CSC-24S-050` format (`^[A-Z]{3}-(?:[0-9]{2}[A-Z]\|[A-Z][0-9]{2})-[0-9]{3}$`) |
 | `employee_id` | `VARCHAR(32)` | NULL, UNIQUE | Required primary login ID for Teachers & Admins (e.g., `FAC-1042`, `ADM-0001`) |
 | `phone` | `VARCHAR(20)` | NULL | Sanitized digits/phone format |
 | `email_verified_at` | `TIMESTAMP` | NULL | Breeze verification timestamp |

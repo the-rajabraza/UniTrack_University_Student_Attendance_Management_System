@@ -74,7 +74,7 @@ Customize Breeze login & registration so users authenticate smoothly via **Roll 
 - `app/Http/Requests/Auth/StudentRegisterRequest.php` (uses `SanitizesInput`):
   - Validates strictly:
     - `name`: person-name regex (no digits or HTML tags), `min:2|max:120`
-    - `roll_number`: **required**, auto-uppercased `^[A-Z0-9]+(?:-[A-Z0-9]+)*$`, `min:4|max:32`, unique `users.roll_number`
+    - `roll_number`: **required**, strict `CSC-24S-050` Student ID format (`size:11`, `regex:/^[A-Z]{3}-(?:[0-9]{2}[A-Z]|[A-Z][0-9]{2})-[0-9]{3}$/`), unique `users.roll_number`
     - `department_id`: `required|integer|exists:departments,id,is_active,1`
     - `email`: **optional** (`nullable`), normalized lowercase `email:rfc`, `max:191`, unique `users.email` (when provided)
     - `phone`: nullable, digits + optional leading `+`, `regex:/^\+?[0-9]{10,15}$/`
