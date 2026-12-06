@@ -11,13 +11,28 @@
             decisionStudent: '',
             decisionCourse: '',
             decisionDates: '',
-            openDecision(url, mode, student, course, dates) {
-                this.decisionActionUrl = url;
-                this.decisionMode = mode;
-                this.decisionStudent = student;
-                this.decisionCourse = course;
-                this.decisionDates = dates;
-                $dispatch('open-modal', 'leave-decision-modal');
+            decisionRemarks: '',
+            decisionError: '',
+            submitting: false,
+            openDecisionFromEl(el) {
+                this.decisionActionUrl = el.dataset.url || '';
+                this.decisionMode = el.dataset.mode || 'approved';
+                this.decisionStudent = el.dataset.student || '';
+                this.decisionCourse = el.dataset.course || '';
+                this.decisionDates = el.dataset.dates || '';
+                this.decisionRemarks = '';
+                this.decisionError = '';
+                this.submitting = false;
+                this.$dispatch('open-modal', 'leave-decision-modal');
+            },
+            submitDecision(event) {
+                if (this.decisionMode === 'rejected' && this.decisionRemarks.trim().length < 5) {
+                    event.preventDefault();
+                    this.decisionError = 'Please provide a rejection reason of at least 5 characters.';
+                    return;
+                }
+                this.decisionError = '';
+                this.submitting = true;
             }
         }"
     >
@@ -142,7 +157,12 @@
                                         type="button"
                                         variant="primary"
                                         size="sm"
-                                        @click="openDecision(@js($decideUrl), 'approved', @js($leave->student->name), @js($leave->section->course->code . ' · ' . $leave->section->name), @js($dateSummary))"
+                                        :data-url="$decideUrl"
+                                        data-mode="approved"
+                                        :data-student="$leave->student->name"
+                                        :data-course="$leave->section->course->code . ' · ' . $leave->section->name"
+                                        :data-dates="$dateSummary"
+                                        x-on:click="openDecisionFromEl($el)"
                                     >
                                         Approve
                                     </x-ui.button>
@@ -150,7 +170,12 @@
                                         type="button"
                                         variant="danger"
                                         size="sm"
-                                        @click="openDecision(@js($decideUrl), 'rejected', @js($leave->student->name), @js($leave->section->course->code . ' · ' . $leave->section->name), @js($dateSummary))"
+                                        :data-url="$decideUrl"
+                                        data-mode="rejected"
+                                        :data-student="$leave->student->name"
+                                        :data-course="$leave->section->course->code . ' · ' . $leave->section->name"
+                                        :data-dates="$dateSummary"
+                                        x-on:click="openDecisionFromEl($el)"
                                     >
                                         Reject
                                     </x-ui.button>
@@ -193,7 +218,12 @@
                                         variant="primary"
                                         size="sm"
                                         class="flex-1"
-                                        @click="openDecision(@js($decideUrl), 'approved', @js($leave->student->name), @js($leave->section->course->code . ' · ' . $leave->section->name), @js($dateSummary))"
+                                        :data-url="$decideUrl"
+                                        data-mode="approved"
+                                        :data-student="$leave->student->name"
+                                        :data-course="$leave->section->course->code . ' · ' . $leave->section->name"
+                                        :data-dates="$dateSummary"
+                                        x-on:click="openDecisionFromEl($el)"
                                     >
                                         Approve
                                     </x-ui.button>
@@ -202,7 +232,12 @@
                                         variant="danger"
                                         size="sm"
                                         class="flex-1"
-                                        @click="openDecision(@js($decideUrl), 'rejected', @js($leave->student->name), @js($leave->section->course->code . ' · ' . $leave->section->name), @js($dateSummary))"
+                                        :data-url="$decideUrl"
+                                        data-mode="rejected"
+                                        :data-student="$leave->student->name"
+                                        :data-course="$leave->section->course->code . ' · ' . $leave->section->name"
+                                        :data-dates="$dateSummary"
+                                        x-on:click="openDecisionFromEl($el)"
                                     >
                                         Reject
                                     </x-ui.button>
@@ -214,9 +249,9 @@
             </x-ui.data-table>
         @endif
 
-        {{-- Approve / Reject Modal with Mandatory Rejection Remarks --}}
+        {{-- Approve / Reject Modal with Client & Server Mandatory Rejection Remarks --}}
         <x-ui.modal name="leave-decision-modal" title="Confirm Leave Decision" maxWidth="max-w-lg">
-            <form method="POST" :action="decisionActionUrl" class="space-y-4">
+            <form method="POST" :action="decisionActionUrl" @submit="submitDecision($event)" class="space-y-4" novalidate>
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="decision" :value="decisionMode" />
@@ -238,14 +273,38 @@
                     Rejecting leaves attendance records untouched. Please provide a clear explanation (minimum 5 characters) for the student.
                 </div>
 
-                <x-form.textarea
-                    name="review_remarks"
-                    label="Reviewer Remarks"
-                    :rows="3"
-                    :maxlength="500"
-                    x-bind:required="decisionMode === 'rejected'"
-                    placeholder="Optional approval note, or mandatory reason for rejection (min 5 characters)..."
-                />
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label for="decision_review_remarks" class="block text-sm font-medium text-ink-secondary">
+                            Reviewer Remarks
+                            <span x-show="decisionMode === 'rejected'" class="text-rose-400" aria-hidden="true">*</span>
+                            <span x-show="decisionMode === 'approved'" class="text-xs font-normal text-ink-muted">(Optional)</span>
+                        </label>
+                        <span
+                            class="text-[11px] font-mono tabular-nums"
+                            :class="decisionRemarks.length >= 450 ? 'text-amber-300' : 'text-ink-muted'"
+                        >
+                            <span x-text="decisionRemarks.length"></span> / 500
+                        </span>
+                    </div>
+
+                    <textarea
+                        id="decision_review_remarks"
+                        name="review_remarks"
+                        rows="3"
+                        maxlength="500"
+                        x-model="decisionRemarks"
+                        @input="if (decisionRemarks.trim().length >= 5) decisionError = ''"
+                        :required="decisionMode === 'rejected'"
+                        :placeholder="decisionMode === 'rejected'
+                            ? 'Explain why this leave request is rejected (min 5 characters)...'
+                            : 'Optional approval note (e.g., Medical certificate verified)...'"
+                        :class="decisionError ? 'border-rose-500/70 focus:border-rose-400 focus:ring-rose-500/30' : 'border-border-strong focus:border-border-accent focus:ring-brand-500/30'"
+                        class="w-full rounded-[var(--radius-control)] bg-surface-input border px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted/70 focus:outline-none focus:ring-2 transition resize-y"
+                    ></textarea>
+
+                    <p x-show="decisionError" x-text="decisionError" class="mt-1.5 text-xs text-rose-400" role="alert"></p>
+                </div>
 
                 <div class="flex items-center justify-end gap-2.5 pt-2">
                     <x-ui.button type="button" variant="secondary" @click="$dispatch('close-modal', 'leave-decision-modal')">
@@ -253,11 +312,12 @@
                     </x-ui.button>
                     <button
                         type="submit"
+                        :disabled="submitting"
                         :class="decisionMode === 'approved'
                             ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
                             : 'bg-rose-600 hover:bg-rose-500 text-white'"
-                        class="min-h-[42px] px-4 py-2 rounded-[var(--radius-control)] text-sm font-semibold transition cursor-pointer"
-                        x-text="decisionMode === 'approved' ? 'Approve & Sync Attendance' : 'Confirm Rejection'"
+                        class="min-h-[42px] px-4 py-2 rounded-[var(--radius-control)] text-sm font-semibold transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                        x-text="submitting ? 'Processing...' : (decisionMode === 'approved' ? 'Approve & Sync Attendance' : 'Confirm Rejection')"
                     ></button>
                 </div>
             </form>

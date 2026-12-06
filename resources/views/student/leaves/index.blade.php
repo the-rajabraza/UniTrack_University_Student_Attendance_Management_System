@@ -14,10 +14,10 @@
         x-data="{
             cancelUrl: '',
             cancelLabel: '',
-            openCancel(url, label) {
-                this.cancelUrl = url;
-                this.cancelLabel = label;
-                $dispatch('open-modal', 'confirm-cancel-leave');
+            openCancelFromEl(el) {
+                this.cancelUrl = el.dataset.url || '';
+                this.cancelLabel = el.dataset.label || '';
+                this.$dispatch('open-modal', 'confirm-cancel-leave');
             }
         }"
     >
@@ -104,7 +104,9 @@
                                     type="button"
                                     variant="ghost"
                                     size="sm"
-                                    @click="openCancel(@js(route('student.leaves.cancel', $leave)), @js($leave->section->course->code . ' (' . $dateSummary . ')'))"
+                                    :data-url="route('student.leaves.cancel', $leave)"
+                                    :data-label="$leave->section->course->code . ' (' . $dateSummary . ')'"
+                                    x-on:click="openCancelFromEl($el)"
                                 >
                                     Cancel
                                 </x-ui.button>
@@ -146,7 +148,9 @@
                                     variant="secondary"
                                     size="sm"
                                     class="w-full"
-                                    @click="openCancel(@js(route('student.leaves.cancel', $leave)), @js($leave->section->course->code . ' (' . $dateSummary . ')'))"
+                                    :data-url="route('student.leaves.cancel', $leave)"
+                                    :data-label="$leave->section->course->code . ' (' . $dateSummary . ')'"
+                                    x-on:click="openCancelFromEl($el)"
                                 >
                                     Cancel Pending Request
                                 </x-ui.button>

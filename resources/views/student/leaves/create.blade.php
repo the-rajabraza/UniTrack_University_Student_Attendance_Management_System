@@ -30,6 +30,7 @@
                     class="space-y-5"
                     novalidate
                     x-data="{
+                        minDate: @js($minDate),
                         fromDate: @js(old('from_date', $defaultDate)),
                         toDate: @js(old('to_date', $defaultDate)),
                         syncEndDate() {
@@ -69,7 +70,7 @@
                             label="To Date"
                             :value="$defaultDate"
                             x-model="toDate"
-                            x-bind:min="fromDate || @js($minDate)"
+                            x-bind:min="fromDate || minDate"
                             :hint="'Must be on or after start date (max ' . $maxSpanDays . ' days).'"
                             required
                         />

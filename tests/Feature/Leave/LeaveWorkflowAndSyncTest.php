@@ -279,9 +279,41 @@ it('atomically syncs approved leaves into matching sessions and audit logs, reca
     ))->toThrow(InvalidDomainTransitionException::class);
 
     // Verify Student, Teacher, and Admin leave views compile & render N+1-free under strict mode
+    // with clean data-* modal triggers (zero uncompiled `@js(` directives in HTML)
     $admin = User::factory()->admin()->create();
-    $this->actingAs($studentWithEmail)->get(route('student.leaves.index'))->assertOk()->assertSee('Medical slip verified.');
-    $this->actingAs($studentWithEmail)->get(route('student.leaves.create'))->assertOk()->assertSee($section->name);
-    $this->actingAs($teacherA)->get(route('teacher.leaves.index', ['status' => 'approved']))->assertOk()->assertSee($studentWithEmail->name);
-    $this->actingAs($admin)->get(route('admin.leaves.index', ['status' => 'rejected']))->assertOk()->assertSee($studentNoEmail->name);
+    $this->actingAs($studentWithEmail)
+        ->get(route('student.leaves.index'))
+        ->assertOk()
+        ->assertSee('Medical slip verified.')
+        ->assertDontSee('@js(', false);
+    $this->actingAs($studentWithEmail)
+        ->get(route('student.leaves.create'))
+        ->assertOk()
+        ->assertSee($section->name)
+        ->assertDontSee('@js(', false);
+
+    // Create a fresh pending leave so Teacher & Admin queues render live Approve/Reject modal buttons
+    $pendingLeave = LeaveRequest::factory()->create([
+        'student_id' => $studentWithEmail->id,
+        'section_id' => $section->id,
+        'from_date' => now()->addDays(2)->toDateString(),
+        'to_date' => now()->addDays(3)->toDateString(),
+        'status' => LeaveRequestStatus::Pending,
+    ]);
+
+    $this->actingAs($teacherA)
+        ->get(route('teacher.leaves.index', ['status' => 'pending']))
+        ->assertOk()
+        ->assertSee($studentWithEmail->name)
+        ->assertSee('openDecisionFromEl($el)', false)
+        ->assertSee(route('teacher.leaves.decide', $pendingLeave), false)
+        ->assertDontSee('@js(', false);
+
+    $this->actingAs($admin)
+        ->get(route('admin.leaves.index', ['status' => 'pending']))
+        ->assertOk()
+        ->assertSee($studentWithEmail->name)
+        ->assertSee('openDecisionFromEl($el)', false)
+        ->assertSee(route('admin.leaves.decide', $pendingLeave), false)
+        ->assertDontSee('@js(', false);
 });
