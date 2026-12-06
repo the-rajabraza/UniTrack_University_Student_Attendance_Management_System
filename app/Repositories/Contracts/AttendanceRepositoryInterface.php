@@ -21,6 +21,11 @@ interface AttendanceRepositoryInterface
     public function getKeyedByStudentForSession(int $classSessionId): Collection;
 
     /**
+     * Locate a single attendance row for a specific session and student if present.
+     */
+    public function findBySessionAndStudent(int $classSessionId, int $studentId): ?Attendance;
+
+    /**
      * Create a single attendance record.
      *
      * @param array<string, mixed> $attributes

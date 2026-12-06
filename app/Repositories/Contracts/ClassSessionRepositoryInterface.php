@@ -82,4 +82,11 @@ interface ClassSessionRepositoryInterface
      * @return Collection<int, LeaveRequest>
      */
     public function getApprovedLeavesForSessionDate(int $sectionId, string $sessionDate): Collection;
+
+    /**
+     * Retrieve all class sessions in `$sectionId` whose `session_date` falls within `[$fromDate, $toDate]`.
+     *
+     * @return Collection<int, ClassSession>
+     */
+    public function getSessionsInDateRange(int $sectionId, string $fromDate, string $toDate): Collection;
 }

@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -72,4 +73,17 @@ interface EnrollmentRepositoryInterface
     public function bulkInsert(array $rows): void;
 
     public function updateStatus(Enrollment $enrollment, EnrollmentStatus $status): Enrollment;
+
+    /**
+     * Retrieve active enrollments with eager-loaded students for shortage alert evaluation.
+     *
+     * @param  list<int>                   $studentIds
+     * @return Collection<int, Enrollment>
+     */
+    public function getActiveBySectionAndStudents(int $sectionId, array $studentIds): Collection;
+
+    /**
+     * Update or clear the shortage alert cooldown timestamp on an enrollment.
+     */
+    public function updateShortageNotifiedAt(Enrollment $enrollment, ?CarbonInterface $notifiedAt): Enrollment;
 }

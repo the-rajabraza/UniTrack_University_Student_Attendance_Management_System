@@ -142,6 +142,17 @@ final class EloquentClassSessionRepository extends BaseRepository implements Cla
             ->keyBy('student_id');
     }
 
+    public function getSessionsInDateRange(int $sectionId, string $fromDate, string $toDate): Collection
+    {
+        return $this->query()
+            ->where('section_id', $sectionId)
+            ->whereDate('session_date', '>=', $fromDate)
+            ->whereDate('session_date', '<=', $toDate)
+            ->orderBy('session_date')
+            ->orderBy('start_time')
+            ->get();
+    }
+
     /**
      * Attach single-query per-status headcount subqueries onto a ClassSession builder.
      *

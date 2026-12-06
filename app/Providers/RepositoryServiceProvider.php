@@ -10,6 +10,7 @@ use App\Repositories\Contracts\ClassSessionRepositoryInterface;
 use App\Repositories\Contracts\CourseRepositoryInterface;
 use App\Repositories\Contracts\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\EnrollmentRepositoryInterface;
+use App\Repositories\Contracts\LeaveRequestRepositoryInterface;
 use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\SectionRepositoryInterface;
 use App\Repositories\Contracts\SemesterRepositoryInterface;
@@ -20,6 +21,7 @@ use App\Repositories\Eloquent\EloquentClassSessionRepository;
 use App\Repositories\Eloquent\EloquentCourseRepository;
 use App\Repositories\Eloquent\EloquentDepartmentRepository;
 use App\Repositories\Eloquent\EloquentEnrollmentRepository;
+use App\Repositories\Eloquent\EloquentLeaveRequestRepository;
 use App\Repositories\Eloquent\EloquentRoleRepository;
 use App\Repositories\Eloquent\EloquentSectionRepository;
 use App\Repositories\Eloquent\EloquentSemesterRepository;
@@ -50,7 +52,7 @@ final class RepositoryServiceProvider extends ServiceProvider
         ClassSessionRepositoryInterface::class => EloquentClassSessionRepository::class,
         AttendanceRepositoryInterface::class => EloquentAttendanceRepository::class,
         AttendanceAuditRepositoryInterface::class => EloquentAttendanceAuditRepository::class,
-        // Expanded in Phase 7.1 for LeaveRequestRepositoryInterface.
+        LeaveRequestRepositoryInterface::class => EloquentLeaveRequestRepository::class,
     ];
 
     /**

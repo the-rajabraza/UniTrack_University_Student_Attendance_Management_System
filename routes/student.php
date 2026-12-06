@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Student\StudentAttendanceController;
 use App\Http\Controllers\Student\StudentDashboardController;
+use App\Http\Controllers\Student\StudentLeaveController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,3 +22,12 @@ Route::get('/dashboard', StudentDashboardController::class)->name('dashboard');
 Route::get('/attendance', [StudentAttendanceController::class, 'index'])->name('attendance.index');
 Route::get('/attendance/sections/{section}', [StudentAttendanceController::class, 'showSection'])
     ->name('attendance.show');
+
+// Phase 7.1 — Student Leave Request Submission & Pending Cancellation
+Route::get('/leaves', [StudentLeaveController::class, 'index'])->name('leaves.index');
+Route::get('/leaves/create', [StudentLeaveController::class, 'create'])->name('leaves.create');
+Route::post('/leaves', [StudentLeaveController::class, 'store'])
+    ->middleware('throttle:leave-submit')
+    ->name('leaves.store');
+Route::patch('/leaves/{leaveRequest}/cancel', [StudentLeaveController::class, 'cancel'])
+    ->name('leaves.cancel');

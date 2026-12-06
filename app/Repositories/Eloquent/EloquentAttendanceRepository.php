@@ -33,6 +33,17 @@ final class EloquentAttendanceRepository extends BaseRepository implements Atten
             ->keyBy('student_id');
     }
 
+    public function findBySessionAndStudent(int $classSessionId, int $studentId): ?Attendance
+    {
+        /** @var Attendance|null $attendance */
+        $attendance = $this->query()
+            ->where('class_session_id', $classSessionId)
+            ->where('student_id', $studentId)
+            ->first();
+
+        return $attendance;
+    }
+
     public function create(array $attributes): Attendance
     {
         /** @var Attendance $attendance */

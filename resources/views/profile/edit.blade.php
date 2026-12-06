@@ -81,6 +81,54 @@
             </form>
         </x-ui.card>
 
+        {{-- Email Notification Status Card (Email-Only Channel Policy) --}}
+        <x-ui.card
+            title="Email Notification Status"
+            subtitle="UniTrack sends Email-only alerts strictly when an email address is saved on your account — zero in-app, SMS, or push notifications."
+        >
+            <x-slot:actions>
+                @if ($user->hasNotificationEmail())
+                    <x-ui.status-badge variant="emerald" :label="'Email Alerts Active (' . $user->email . ')'" />
+                @else
+                    <x-ui.status-badge variant="slate" label="Email Alerts Off — No email added" />
+                @endif
+            </x-slot:actions>
+
+            @if ($user->hasNotificationEmail())
+                <div class="rounded-[var(--radius-control)] bg-emerald-500/10 border border-emerald-500/25 p-4 text-xs text-emerald-200 leading-relaxed space-y-1.5">
+                    <p class="font-semibold text-emerald-300">
+                        Email delivery is enabled for <span class="font-mono">{{ $user->email }}</span>.
+                    </p>
+                    <p class="text-ink-secondary">
+                        @if ($user->isStudent())
+                            You will receive automated emails whenever your course attendance drops below {{ number_format((float) config('unitrack.shortage_threshold', 75.00), 2) }}% (24-hour cooldown) and when an instructor approves or rejects your leave request.
+                        @elseif ($user->isTeacher())
+                            You will receive an email whenever an enrolled student submits a new leave request for one of your assigned sections.
+                        @else
+                            Your optional email is active for account notices and self-service password resets.
+                        @endif
+                        Clear the Email Address field above and save if you prefer to opt out.
+                    </p>
+                </div>
+            @else
+                <div class="rounded-[var(--radius-control)] bg-surface border border-border-subtle p-4 text-xs text-ink-secondary leading-relaxed space-y-1.5">
+                    <p class="font-semibold text-ink-primary">No email address is currently on file.</p>
+                    <p>
+                        UniTrack will silently skip all outgoing email alerts for your account with zero errors.
+                        Add an optional email address in <strong class="text-ink-primary">Personal &amp; Alert Information</strong> above at any time to receive
+                        @if ($user->isStudent())
+                            &lt;75% attendance shortage warnings, leave approval updates,
+                        @elseif ($user->isTeacher())
+                            new student leave request notices,
+                        @else
+                            account notifications
+                        @endif
+                        and self-service password resets.
+                    </p>
+                </div>
+            @endif
+        </x-ui.card>
+
         {{-- Update Password Card --}}
         <x-ui.card
             title="Update Password"

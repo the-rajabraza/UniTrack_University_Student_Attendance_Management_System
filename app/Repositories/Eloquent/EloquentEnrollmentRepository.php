@@ -7,6 +7,7 @@ namespace App\Repositories\Eloquent;
 use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
 use App\Repositories\Contracts\EnrollmentRepositoryInterface;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -121,6 +122,28 @@ final class EloquentEnrollmentRepository extends BaseRepository implements Enrol
     public function updateStatus(Enrollment $enrollment, EnrollmentStatus $status): Enrollment
     {
         $enrollment->status = $status;
+        $enrollment->save();
+
+        return $enrollment;
+    }
+
+    public function getActiveBySectionAndStudents(int $sectionId, array $studentIds): Collection
+    {
+        if ($studentIds === []) {
+            return new Collection;
+        }
+
+        return $this->query()
+            ->with(['student'])
+            ->where('section_id', $sectionId)
+            ->whereIn('student_id', $studentIds)
+            ->active()
+            ->get();
+    }
+
+    public function updateShortageNotifiedAt(Enrollment $enrollment, ?CarbonInterface $notifiedAt): Enrollment
+    {
+        $enrollment->last_shortage_notified_at = $notifiedAt;
         $enrollment->save();
 
         return $enrollment;

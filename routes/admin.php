@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ClassSessionController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\LeaveReviewController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\UserController;
@@ -57,3 +58,8 @@ Route::post('/sessions/{session}/attendance', [AttendanceController::class, 'sto
     ->name('sessions.attendance.store');
 Route::get('/audits', [AttendanceAuditController::class, 'index'])
     ->name('audits.index');
+
+// Phase 7.2 — Global Leave Request Supervision & Decision
+Route::get('/leaves', [LeaveReviewController::class, 'index'])->name('leaves.index');
+Route::patch('/leaves/{leaveRequest}/decide', [LeaveReviewController::class, 'decide'])
+    ->name('leaves.decide');

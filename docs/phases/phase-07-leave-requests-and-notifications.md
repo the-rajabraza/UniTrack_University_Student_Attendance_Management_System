@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 7.1: Leave Request Repository, DTOs & Student Submission Flow
+## Sub-Phase 7.1: Leave Request Repository, DTOs & Student Submission Flow — [DONE]
 
 ### Objective
 Allow Students to submit, track, and cancel pending leave requests strictly for their actively enrolled sections, with overlap and date-range safeguards.
@@ -38,7 +38,7 @@ Allow Students to submit, track, and cancel pending leave requests strictly for 
 
 ---
 
-## Sub-Phase 7.2: Teacher Leave Review Queue & Automatic Attendance Sync
+## Sub-Phase 7.2: Teacher Leave Review Queue & Automatic Attendance Sync — [DONE]
 
 ### Objective
 Enable assigned Teachers (and Admins) to review pending leave requests and, upon approval, atomically reflect the approved leave in matching class sessions' attendance records with full audit history.
@@ -71,7 +71,7 @@ Enable assigned Teachers (and Admins) to review pending leave requests and, upon
 
 ---
 
-## Sub-Phase 7.3: Real-Time <75% Shortage Detection & Email-Only Notifications
+## Sub-Phase 7.3: Real-Time <75% Shortage Detection & Email-Only Notifications — [DONE]
 
 ### Objective
 Automatically detect when any student's attendance in an active section drops below the `75.00%` threshold and deliver timely **Email-only** alerts strictly to users who have added an `email` address — never sending any other notification channel and silently skipping users without an `email`.
@@ -114,7 +114,7 @@ Automatically detect when any student's attendance in an active section drops be
 
 ---
 
-## Sub-Phase 7.4: Branded Email Templates & Optional-Email Profile Controls
+## Sub-Phase 7.4: Branded Email Templates & Optional-Email Profile Controls — [DONE]
 
 ### Objective
 Deliver polished UniTrack branded HTML/Markdown email templates and clear user-profile controls so every user understands whether Email notifications are currently active on their account (no in-app bell or other notification UI).
@@ -141,9 +141,9 @@ Deliver polished UniTrack branded HTML/Markdown email templates and clear user-p
 
 ## Phase 7 Exit Gate
 
-- [ ] Student leave submission, overlap check, enrollment check, and pending cancellation fully working.
-- [ ] Teacher leave approve/reject queue atomically syncs approved leaves into `attendances` + `attendance_audits` (`leave_synced`).
-- [ ] Real-time `<75%` shortage detection and leave updates send **Email-only (`['mail']`)** alerts strictly to users with a non-empty `email`, silently skipping users without an email.
-- [ ] Zero in-app notifications, zero bell UI, zero `notifications` table, and zero non-email channels exist.
-- [ ] Branded HTML email templates and Profile optional-email status indicator verified via Pest tests.
-- [ ] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.
+- [x] Student leave submission, overlap check, enrollment check, and pending cancellation fully working.
+- [x] Teacher leave approve/reject queue atomically syncs approved leaves into `attendances` + `attendance_audits` (`leave_synced`).
+- [x] Real-time `<75%` shortage detection and leave updates send **Email-only (`['mail']`)** alerts strictly to users with a non-empty `email`, silently skipping users without an email.
+- [x] Zero in-app notifications, zero bell UI, zero `notifications` table, and zero non-email channels exist.
+- [x] Branded HTML email templates and Profile optional-email status indicator verified via Pest tests.
+- [x] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.

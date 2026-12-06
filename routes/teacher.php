@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Teacher\AttendanceAuditController;
 use App\Http\Controllers\Teacher\AttendanceController;
 use App\Http\Controllers\Teacher\ClassSessionController;
+use App\Http\Controllers\Teacher\LeaveReviewController;
 use App\Http\Controllers\Teacher\TeacherDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,3 +39,8 @@ Route::post('/sessions/{session}/attendance', [AttendanceController::class, 'sto
 
 // Phase 6.4 — Section-Scoped Immutable Audit History
 Route::get('/audits', [AttendanceAuditController::class, 'index'])->name('audits.index');
+
+// Phase 7.2 — Teacher Leave Review Queue & Automatic Attendance Sync
+Route::get('/leaves', [LeaveReviewController::class, 'index'])->name('leaves.index');
+Route::patch('/leaves/{leaveRequest}/decide', [LeaveReviewController::class, 'decide'])
+    ->name('leaves.decide');
