@@ -39,6 +39,7 @@
                 :value="$isEdit ? $managedUser->roll_number : ''"
                 placeholder="CSC-24S-050"
                 hint="Format: CSC-24S-050 (hyphens insert automatically)"
+                required
                 x-bind:required="role === 'student'"
                 x-bind:disabled="role !== 'student'"
             />
@@ -53,6 +54,7 @@
                 :value="$isEdit ? $managedUser->employee_id : ''"
                 placeholder="FAC-1005 or ADM-0002"
                 hint="Uppercase letters, digits, and hyphens"
+                required
                 x-bind:required="role !== 'student'"
                 x-bind:disabled="role === 'student'"
             />

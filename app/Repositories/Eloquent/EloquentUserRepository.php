@@ -174,4 +174,19 @@ final class EloquentUserRepository extends BaseRepository implements UserReposit
             ->whereIn('id', $studentIds)
             ->get();
     }
+
+    public function hasRoleBoundRecords(User $user): bool
+    {
+        return match ($user->roleEnum()) {
+            UserRole::Student => $user->enrollments()->exists()
+                || $user->attendances()->exists()
+                || $user->leaveRequests()->exists(),
+            UserRole::Teacher, UserRole::Admin => $user->taughtSections()->exists()
+                || $user->createdClassSessions()->exists()
+                || $user->markedAttendances()->exists()
+                || $user->reviewedLeaveRequests()->exists()
+                || $user->attendanceAuditChanges()->exists(),
+            default => false,
+        };
+    }
 }

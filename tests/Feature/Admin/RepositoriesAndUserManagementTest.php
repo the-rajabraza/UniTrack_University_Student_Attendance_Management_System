@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Enums\EnrollmentStatus;
 use App\Enums\UserRole;
 use App\Models\Department;
+use App\Models\Enrollment;
+use App\Models\Section;
 use App\Models\User;
 use App\Repositories\Contracts\CourseRepositoryInterface;
 use App\Repositories\Contracts\DepartmentRepositoryInterface;
@@ -156,4 +159,64 @@ it('blocks admin self-deactivation, self-demotion, non-admin access, and invalid
             'password_confirmation' => 'weak',
         ])
         ->assertSessionHasErrors(['name', 'roll_number', 'phone', 'password']);
+});
+
+it('blocks changing a user role once academic records are linked while still allowing role correction on fresh accounts', function (): void {
+    $admin = User::factory()->admin()->create();
+    $department = Department::factory()->create(['is_active' => true]);
+
+    // 1. Enrolled Student cannot be changed to Teacher
+    $enrolledStudent = User::factory()->student()->create(['department_id' => $department->id]);
+    $section = Section::factory()->create();
+    Enrollment::factory()->create([
+        'section_id' => $section->id,
+        'student_id' => $enrolledStudent->id,
+        'status' => EnrollmentStatus::Active,
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.users.update', $enrolledStudent), [
+            'role' => UserRole::Teacher->value,
+            'name' => $enrolledStudent->name,
+            'employee_id' => 'FAC-9001',
+            'department_id' => $department->id,
+            'is_active' => '1',
+        ])
+        ->assertSessionHas('error');
+
+    expect($enrolledStudent->fresh()?->isStudent())->toBeTrue();
+
+    // 2. Teacher assigned to a section cannot be changed to Student
+    $assignedTeacher = User::factory()->teacher()->create(['department_id' => $department->id]);
+    Section::factory()->create(['teacher_id' => $assignedTeacher->id]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.users.update', $assignedTeacher), [
+            'role' => UserRole::Student->value,
+            'name' => $assignedTeacher->name,
+            'roll_number' => 'CSC-24S-901',
+            'department_id' => $department->id,
+            'is_active' => '1',
+        ])
+        ->assertSessionHas('error');
+
+    expect($assignedTeacher->fresh()?->isTeacher())->toBeTrue();
+
+    // 3. Brand-new user with zero linked records can still have their role corrected
+    $freshUser = User::factory()->student()->create(['department_id' => $department->id]);
+
+    $this->actingAs($admin)
+        ->put(route('admin.users.update', $freshUser), [
+            'role' => UserRole::Teacher->value,
+            'name' => $freshUser->name,
+            'employee_id' => 'FAC-9002',
+            'department_id' => $department->id,
+            'is_active' => '1',
+        ])
+        ->assertRedirect(route('admin.users.index'))
+        ->assertSessionHas('success');
+
+    expect($freshUser->fresh()?->isTeacher())->toBeTrue()
+        ->and($freshUser->fresh()?->employee_id)->toBe('FAC-9002')
+        ->and($freshUser->fresh()?->roll_number)->toBeNull();
 });

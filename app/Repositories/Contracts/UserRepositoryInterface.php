@@ -80,4 +80,9 @@ interface UserRepositoryInterface
      * @return Collection<int, User>
      */
     public function findActiveStudentsByIds(array $studentIds): Collection;
+
+    /**
+     * Determine whether a user owns historical academic records bound to their current role.
+     */
+    public function hasRoleBoundRecords(User $user): bool;
 }

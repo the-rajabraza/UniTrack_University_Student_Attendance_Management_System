@@ -95,6 +95,19 @@ final readonly class UserManagementService
                 }
             }
 
+            // Prevent changing a user's role once historical records are tied to their existing role.
+            $currentRole = $target->roleEnum();
+            if ($currentRole !== null && $currentRole !== $roleEnum && $this->userRepository->hasRoleBoundRecords($target)) {
+                throw new InvalidDomainTransitionException(
+                    sprintf(
+                        'Cannot change %s from %s to %s because academic records (enrollments, sections, sessions, attendance, or audits) are already linked to this account.',
+                        $target->name,
+                        $currentRole->label(),
+                        $roleEnum->label(),
+                    ),
+                );
+            }
+
             $role = $this->roleRepository->findByEnum($roleEnum);
 
             $payload = [
