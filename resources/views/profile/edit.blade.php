@@ -12,7 +12,7 @@
     <div class="max-w-3xl space-y-6">
         {{-- Profile Information Card --}}
         <x-ui.card
-            title="Personal &amp; Alert Information"
+            title="Personal & Alert Information"
             subtitle="Your university ID and institutional role are managed by the Administrator."
         >
             <x-slot:actions>

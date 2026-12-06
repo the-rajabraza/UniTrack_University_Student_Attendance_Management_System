@@ -166,8 +166,15 @@ final readonly class ClassSessionService
     public function update(ClassSession $session, array $validated, User $actor): ClassSession
     {
         return DB::transaction(function () use ($session, $validated, $actor): ClassSession {
-            if (! $actor->isAdmin() && $session->is_locked) {
-                throw AttendanceEditWindowExpiredException::sessionLocked($session->id);
+            if (! $actor->isAdmin()) {
+                if ($session->is_locked) {
+                    throw AttendanceEditWindowExpiredException::sessionLocked($session->id);
+                }
+
+                if (! $session->isWithinEditWindow()) {
+                    $windowHours = (int) config('unitrack.teacher_edit_window_hours', 24);
+                    throw AttendanceEditWindowExpiredException::forSession($session->id, $windowHours);
+                }
             }
 
             $session->loadMissing('section.semester');

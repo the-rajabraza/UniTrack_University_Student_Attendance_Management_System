@@ -9,7 +9,7 @@
 >
     <div class="max-w-2xl">
         <x-ui.card
-            title="Update Session Slot &amp; Topic"
+            title="Update Session Slot & Topic"
             :subtitle="'Valid semester dates: ' . $minDate . ' to ' . $maxDate"
         >
             <form method="POST" action="{{ route('teacher.sessions.update', $session) }}" class="space-y-5" novalidate>

@@ -145,13 +145,13 @@
                                         </x-ui.button>
                                     @endif
 
-                                    @if (! $session->is_locked)
+                                    @if ($editable)
                                         <x-ui.button :href="route('teacher.sessions.edit', $session)" variant="ghost" size="sm">
                                             Slot
                                         </x-ui.button>
                                     @endif
 
-                                    @if (! $isMarked && ! $session->is_locked && (int) $session->attendances_count === 0)
+                                    @if (! $isMarked && $editable && (int) $session->attendances_count === 0)
                                         <form method="POST" action="{{ route('teacher.sessions.destroy', $session) }}" onsubmit="return confirm('Delete this unmarked session?');">
                                             @csrf
                                             @method('DELETE')
@@ -211,7 +211,7 @@
                                     >
                                         {{ $editable ? ($isMarked ? 'Edit Attendance' : 'Mark Attendance') : 'View Sheet' }}
                                     </x-ui.button>
-                                    @if (! $session->is_locked)
+                                    @if ($editable)
                                         <x-ui.button :href="route('teacher.sessions.edit', $session)" variant="ghost" size="sm">
                                             Edit Slot
                                         </x-ui.button>

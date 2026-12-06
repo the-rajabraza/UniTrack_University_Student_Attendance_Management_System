@@ -223,7 +223,7 @@
 
         {{-- Class Sessions, Lock Controls & Admin Attendance Override --}}
         <x-ui.card
-            title="Class Sessions &amp; Attendance Controls"
+            title="Class Sessions & Attendance Controls"
             subtitle="Inspect scheduled lectures, lock/unlock teacher 24h edit windows, or perform an audited Administrator override."
         >
             @if ($sessions->isEmpty())

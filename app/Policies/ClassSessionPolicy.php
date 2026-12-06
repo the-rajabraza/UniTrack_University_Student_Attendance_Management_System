@@ -56,7 +56,7 @@ final class ClassSessionPolicy
         }
 
         return $user->isTeacher()
-            && ! $session->is_locked
+            && $session->isWithinEditWindow()
             && $session->section()->where('teacher_id', $user->id)->exists();
     }
 

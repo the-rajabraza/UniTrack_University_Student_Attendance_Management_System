@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Exceptions\AttendanceEditWindowExpiredException;
 use App\Models\Attendance;
 use App\Models\ClassSession;
 use App\Models\Section;
 use App\Models\Semester;
 use App\Models\User;
+use App\Services\Attendance\ClassSessionService;
 
 it('allows an assigned teacher to schedule a session and blocks unassigned teachers with 403', function (): void {
     $semester = Semester::factory()->create([
@@ -144,4 +146,77 @@ it('deletes unmarked sessions cleanly while protecting sessions that already own
         ->assertSessionHas('warning');
 
     expect(ClassSession::query()->find($marked->id))->not->toBeNull();
+});
+
+it('allows editing an open session slot cleanly and blocks editing session slots after the 24-hour window closes', function (): void {
+    $semester = Semester::factory()->create([
+        'start_date' => '2026-09-01',
+        'end_date' => '2026-12-31',
+    ]);
+    $teacher = User::factory()->teacher()->create();
+    $section = Section::factory()->create([
+        'semester_id' => $semester->id,
+        'teacher_id' => $teacher->id,
+    ]);
+
+    $openSession = ClassSession::factory()->create([
+        'section_id' => $section->id,
+        'created_by' => $teacher->id,
+        'session_date' => '2026-10-15',
+        'start_time' => '09:00:00',
+        'end_time' => '10:30:00',
+        'marked_at' => now()->subHours(2),
+        'is_locked' => false,
+    ]);
+
+    $expiredSession = ClassSession::factory()->expiredEditWindow()->create([
+        'section_id' => $section->id,
+        'created_by' => $teacher->id,
+        'session_date' => '2026-10-01',
+        'start_time' => '09:00:00',
+        'end_time' => '10:30:00',
+        'is_locked' => false,
+    ]);
+
+    // Open session renders clean unescaped card title and permits slot update
+    $this->actingAs($teacher)
+        ->get(route('teacher.sessions.edit', $openSession))
+        ->assertOk()
+        ->assertSee('Update Session Slot & Topic')
+        ->assertDontSee('Update Session Slot &amp;amp; Topic', false);
+
+    $this->actingAs($teacher)
+        ->put(route('teacher.sessions.update', $openSession), [
+            'session_date' => '2026-10-15',
+            'start_time' => '10:00',
+            'end_time' => '11:30',
+            'topic' => 'Updated Lecture Topic',
+        ])
+        ->assertRedirect(route('teacher.sections.show', $section))
+        ->assertSessionHasNoErrors();
+
+    expect(substr((string) $openSession->fresh()?->start_time, 0, 5))->toBe('10:00');
+
+    // Closed (past 24h) session rejects GET edit, PUT update, and direct service update
+    $this->actingAs($teacher)
+        ->get(route('teacher.sessions.edit', $expiredSession))
+        ->assertForbidden();
+
+    $this->actingAs($teacher)
+        ->put(route('teacher.sessions.update', $expiredSession), [
+            'session_date' => '2026-10-16',
+            'start_time' => '14:00',
+            'end_time' => '15:30',
+            'topic' => 'Tampered Date',
+        ])
+        ->assertForbidden();
+
+    expect(fn () => app(ClassSessionService::class)->update($expiredSession->fresh(), [
+        'session_date' => '2026-10-16',
+        'start_time' => '14:00',
+        'end_time' => '15:30',
+        'topic' => 'Tampered Date',
+    ], $teacher))->toThrow(AttendanceEditWindowExpiredException::class);
+
+    expect($expiredSession->fresh()?->session_date->toDateString())->toBe('2026-10-01');
 });
