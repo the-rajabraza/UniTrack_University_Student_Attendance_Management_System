@@ -4,7 +4,7 @@
 > **Course Context**: Web Engineering (SEN304) — Semester Project
 > **Architecture**: Modular Repository-Based MVC + Service Layer (Laravel 13, Eloquent ORM, MySQL 8.4)
 > **Frontend**: Blade Components, Tailwind CSS v4 (Dark Cozy Academic Blue & White Theme), Alpine.js, Chart.js, Vite + Bun
-> **Current Stage**: Active Implementation (`Phases 1–5` Complete — Full Admin Academic & User Management Live; `Phase 6` Attendance Engine Ready Next)
+> **Current Stage**: Active Implementation (`Phases 1–6` Complete — Attendance Engine, Sub-60s Bulk Marking, 24h Window & Audits Live; `Phase 7` Leave Requests & Notifications Ready Next)
 
 ---
 
@@ -89,7 +89,7 @@ Every requirement from [UniTrack_University_Student_Attendance_Management_System
 | **Phase 3** | Authentication (Breeze), Student Self-Registration & RBAC | `3.1` – `3.4` | `Done` |
 | **Phase 4** | Dark Cozy Academic Design System, Fluid Shell & Strict Inputs | `4.1` – `4.4` | `Done` |
 | **Phase 5** | Academic Structure, User Management & Enrollment Modules | `5.1` – `5.4` | `Done` |
-| **Phase 6** | Attendance Engine, Sub-60s Bulk Marking, 24h Window & Audits | `6.1` – `6.4` | `Not Started` |
+| **Phase 6** | Attendance Engine, Sub-60s Bulk Marking, 24h Window & Audits | `6.1` – `6.4` | `Done` |
 | **Phase 7** | Leave Request Workflow, Attendance Sync & Email-Only Shortage Alerts | `7.1` – `7.4` | `Not Started` |
 | **Phase 8** | Role Dashboards, Dark Chart.js Analytics & CSV/PDF Reports | `8.1` – `8.4` | `Not Started` |
 | **Phase 9** | Security Hardening, Pest Test Suite, Pint & Responsive QA | `9.1` – `9.4` | `Not Started` |

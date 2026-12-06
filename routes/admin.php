@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AttendanceAuditController;
+use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\ClassSessionController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EnrollmentController;
@@ -38,3 +41,19 @@ Route::post('/sections/{section}/enrollments', [EnrollmentController::class, 'st
     ->name('sections.enrollments.store');
 Route::patch('/sections/{section}/enrollments/{enrollment}/status', [EnrollmentController::class, 'updateStatus'])
     ->name('sections.enrollments.update-status');
+
+// Phase 6.2 & 6.4 — Admin Class Session Controls, Attendance Override & Global Audit Viewer
+Route::get('/sections/{section}/sessions/create', [ClassSessionController::class, 'create'])
+    ->name('sections.sessions.create');
+Route::post('/sections/{section}/sessions', [ClassSessionController::class, 'store'])
+    ->name('sections.sessions.store');
+Route::patch('/sessions/{session}/toggle-lock', [ClassSessionController::class, 'toggleLock'])
+    ->name('sessions.toggle-lock');
+Route::delete('/sessions/{session}', [ClassSessionController::class, 'destroy'])
+    ->name('sessions.destroy');
+Route::get('/sessions/{session}/attendance', [AttendanceController::class, 'edit'])
+    ->name('sessions.attendance.edit');
+Route::post('/sessions/{session}/attendance', [AttendanceController::class, 'store'])
+    ->name('sessions.attendance.store');
+Route::get('/audits', [AttendanceAuditController::class, 'index'])
+    ->name('audits.index');

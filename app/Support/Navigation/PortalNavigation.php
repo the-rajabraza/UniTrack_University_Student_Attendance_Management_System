@@ -87,7 +87,7 @@ final class PortalNavigation
                     ['label' => 'Departments', 'route' => 'admin.departments.index', 'active_patterns' => ['admin.departments.*'], 'icon' => 'building'],
                     ['label' => 'Semesters', 'route' => 'admin.semesters.index', 'active_patterns' => ['admin.semesters.*'], 'icon' => 'calendar'],
                     ['label' => 'Courses', 'route' => 'admin.courses.index', 'active_patterns' => ['admin.courses.*'], 'icon' => 'book'],
-                    ['label' => 'Sections', 'route' => 'admin.sections.index', 'active_patterns' => ['admin.sections.*', 'admin.enrollments.*'], 'icon' => 'layers'],
+                    ['label' => 'Sections', 'route' => 'admin.sections.index', 'active_patterns' => ['admin.sections.*', 'admin.enrollments.*', 'admin.sessions.*'], 'icon' => 'layers'],
                 ],
             ],
             [

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\AttendanceAuditRepositoryInterface;
+use App\Repositories\Contracts\AttendanceRepositoryInterface;
+use App\Repositories\Contracts\ClassSessionRepositoryInterface;
 use App\Repositories\Contracts\CourseRepositoryInterface;
 use App\Repositories\Contracts\DepartmentRepositoryInterface;
 use App\Repositories\Contracts\EnrollmentRepositoryInterface;
@@ -11,6 +14,9 @@ use App\Repositories\Contracts\RoleRepositoryInterface;
 use App\Repositories\Contracts\SectionRepositoryInterface;
 use App\Repositories\Contracts\SemesterRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
+use App\Repositories\Eloquent\EloquentAttendanceAuditRepository;
+use App\Repositories\Eloquent\EloquentAttendanceRepository;
+use App\Repositories\Eloquent\EloquentClassSessionRepository;
 use App\Repositories\Eloquent\EloquentCourseRepository;
 use App\Repositories\Eloquent\EloquentDepartmentRepository;
 use App\Repositories\Eloquent\EloquentEnrollmentRepository;
@@ -41,7 +47,10 @@ final class RepositoryServiceProvider extends ServiceProvider
         CourseRepositoryInterface::class => EloquentCourseRepository::class,
         SectionRepositoryInterface::class => EloquentSectionRepository::class,
         EnrollmentRepositoryInterface::class => EloquentEnrollmentRepository::class,
-        // Expanded in Phases 6.1 & 7.1 for ClassSession, Attendance, AttendanceAudit, and LeaveRequest.
+        ClassSessionRepositoryInterface::class => EloquentClassSessionRepository::class,
+        AttendanceRepositoryInterface::class => EloquentAttendanceRepository::class,
+        AttendanceAuditRepositoryInterface::class => EloquentAttendanceAuditRepository::class,
+        // Expanded in Phase 7.1 for LeaveRequestRepositoryInterface.
     ];
 
     /**

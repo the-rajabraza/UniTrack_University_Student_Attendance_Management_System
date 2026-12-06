@@ -4,6 +4,9 @@
     :breadcrumbs="[['label' => 'Sections', 'url' => route('admin.sections.index')], ['label' => $section->name]]"
 >
     <x-slot:actions>
+        <x-ui.button :href="route('admin.sections.sessions.create', $section)" variant="primary" size="sm">
+            + Schedule Session
+        </x-ui.button>
         <x-ui.button :href="route('admin.sections.edit', $section)" variant="secondary" size="sm">
             Edit Section
         </x-ui.button>
@@ -217,5 +220,99 @@
                 @endif
             </x-ui.card>
         </div>
+
+        {{-- Class Sessions, Lock Controls & Admin Attendance Override --}}
+        <x-ui.card
+            title="Class Sessions &amp; Attendance Controls"
+            subtitle="Inspect scheduled lectures, lock/unlock teacher 24h edit windows, or perform an audited Administrator override."
+        >
+            @if ($sessions->isEmpty())
+                <x-ui.empty-state
+                    title="No class sessions scheduled yet"
+                    description="Teachers assigned to this section (or Administrators) can schedule sessions to record attendance."
+                    icon="calendar"
+                >
+                    <x-ui.button :href="route('admin.sections.sessions.create', $section)" variant="primary" size="sm">
+                        + Schedule Session
+                    </x-ui.button>
+                </x-ui.empty-state>
+            @else
+                <div class="overflow-x-auto -mx-5 sm:-mx-6">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-y border-border-subtle bg-surface-elevated/60 text-xs uppercase tracking-wider text-ink-muted">
+                                <th class="px-5 py-3">Date &amp; Slot</th>
+                                <th class="px-5 py-3">Topic</th>
+                                <th class="px-5 py-3">Headcount</th>
+                                <th class="px-5 py-3">Window / Lock</th>
+                                <th class="px-5 py-3 text-right">Admin Controls</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-subtle text-sm">
+                            @foreach ($sessions as $session)
+                                @php
+                                    $isMarked = $session->marked_at !== null;
+                                @endphp
+                                <tr class="hover:bg-surface-elevated/40 transition">
+                                    <td class="px-5 py-3.5 whitespace-nowrap">
+                                        <p class="font-semibold text-ink-primary">{{ $session->session_date->format('D, M j, Y') }}</p>
+                                        <p class="text-xs font-mono tabular-nums text-brand-400">
+                                            {{ substr((string) $session->start_time, 0, 5) }} – {{ substr((string) $session->end_time, 0, 5) }}
+                                        </p>
+                                    </td>
+                                    <td class="px-5 py-3.5 text-ink-secondary max-w-xs truncate">
+                                        {{ $session->topic ?: 'Lecture / Lab Session' }}
+                                    </td>
+                                    <td class="px-5 py-3.5">
+                                        @if (! $isMarked)
+                                            <x-ui.status-badge variant="amber" label="Unmarked" />
+                                        @else
+                                            <div class="flex flex-wrap items-center gap-1.5 font-mono text-xs tabular-nums">
+                                                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">P {{ (int) $session->present_count }}</span>
+                                                <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300">A {{ (int) $session->absent_count }}</span>
+                                                <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">L {{ (int) $session->late_count }}</span>
+                                                <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">LV {{ (int) $session->leave_count }}</span>
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td class="px-5 py-3.5 whitespace-nowrap">
+                                        @if ($session->is_locked)
+                                            <x-ui.status-badge variant="rose" label="Locked" />
+                                        @elseif ($session->isWithinEditWindow())
+                                            <x-ui.status-badge variant="emerald" label="Teacher 24h Open" />
+                                        @else
+                                            <x-ui.status-badge variant="slate" label="24h Expired" />
+                                        @endif
+                                    </td>
+                                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-end gap-2">
+                                            <x-ui.button :href="route('admin.sessions.attendance.edit', $session)" variant="primary" size="sm">
+                                                {{ $isMarked ? 'Override Sheet' : 'Mark Sheet' }}
+                                            </x-ui.button>
+
+                                            <form method="POST" action="{{ route('admin.sessions.toggle-lock', $session) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <x-ui.button type="submit" variant="secondary" size="sm">
+                                                    {{ $session->is_locked ? 'Unlock' : 'Lock' }}
+                                                </x-ui.button>
+                                            </form>
+
+                                            @if (! $isMarked && (int) $session->attendances_count === 0)
+                                                <form method="POST" action="{{ route('admin.sessions.destroy', $session) }}" onsubmit="return confirm('Delete this unmarked session?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <x-ui.button type="submit" variant="ghost" size="sm">Delete</x-ui.button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </x-ui.card>
     </div>
 </x-app-layout>

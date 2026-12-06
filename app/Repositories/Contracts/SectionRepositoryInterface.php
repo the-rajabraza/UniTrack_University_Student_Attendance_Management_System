@@ -6,6 +6,7 @@ namespace App\Repositories\Contracts;
 
 use App\Models\Section;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Persistence contract for semester course sections.
@@ -19,6 +20,20 @@ interface SectionRepositoryInterface
      * @return LengthAwarePaginator<int, Section>
      */
     public function paginateFiltered(array $filters = [], ?int $perPage = null): LengthAwarePaginator;
+
+    /**
+     * Retrieve active sections assigned to a specific teacher with roster and session counts.
+     *
+     * @return Collection<int, Section>
+     */
+    public function getAssignedToTeacher(int $teacherId, ?int $semesterId = null): Collection;
+
+    /**
+     * Retrieve all sections with course and semester loaded for filter dropdowns.
+     *
+     * @return Collection<int, Section>
+     */
+    public function getAllWithCourse(?int $semesterId = null): Collection;
 
     /**
      * Eager-load detail view relations and active enrollment counts on a Section model.

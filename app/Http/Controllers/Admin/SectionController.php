@@ -12,6 +12,7 @@ use App\Http\Requests\Admin\UpdateSectionRequest;
 use App\Models\Section;
 use App\Services\Academic\EnrollmentService;
 use App\Services\Academic\SectionService;
+use App\Services\Attendance\ClassSessionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -24,6 +25,7 @@ final class SectionController extends Controller
     public function __construct(
         private readonly SectionService $sectionService,
         private readonly EnrollmentService $enrollmentService,
+        private readonly ClassSessionService $classSessionService,
     ) {}
 
     public function index(Request $request): View
@@ -82,6 +84,7 @@ final class SectionController extends Controller
             'roster' => $this->enrollmentService->getRoster($section),
             'availableStudents' => $this->enrollmentService->getAvailableStudents($section),
             'enrollmentStatuses' => EnrollmentStatus::cases(),
+            'sessions' => $this->classSessionService->getTimelineForSection($section->id),
         ]);
     }
 

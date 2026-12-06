@@ -236,6 +236,109 @@ Alpine.data('appShell', () => ({
     },
 }));
 
+/**
+ * Sub-60-second mobile-first bulk attendance marking state machine.
+ *
+ * Uses `x-show="matchesFilter(row)"` in Blade so filtered rows remain mounted
+ * in the form DOM and submit atomically even when a live search filter is active.
+ */
+Alpine.data('attendanceSheet', (initialRows = [], editable = true) => ({
+    editable: Boolean(editable),
+    query: '',
+    rows: Array.isArray(initialRows)
+        ? initialRows.map((row) => ({
+            ...row,
+            status: String(row.status ?? ''),
+            remarks: String(row.remarks ?? ''),
+            showRemarks: Boolean(row.remarks),
+        }))
+        : [],
+    baseline: Array.isArray(initialRows)
+        ? initialRows.map((row) => ({
+            status: String(row.status ?? ''),
+            remarks: String(row.remarks ?? ''),
+        }))
+        : [],
+
+    matchesFilter(row) {
+        const q = this.query.trim().toLowerCase();
+        if (!q) {
+            return true;
+        }
+
+        return (
+            row.name.toLowerCase().includes(q) ||
+            row.roll_number.toLowerCase().includes(q) ||
+            (row.department_code && row.department_code.toLowerCase().includes(q))
+        );
+    },
+
+    setStatus(index, status) {
+        if (!this.editable || !this.rows[index]) {
+            return;
+        }
+        this.rows[index].status = status;
+    },
+
+    toggleRemarks(index) {
+        if (!this.rows[index]) {
+            return;
+        }
+        this.rows[index].showRemarks = !this.rows[index].showRemarks;
+    },
+
+    markAllPresent() {
+        if (!this.editable) {
+            return;
+        }
+        this.rows.forEach((row) => {
+            if (row.has_approved_leave && row.status === 'leave') {
+                return;
+            }
+            row.status = 'present';
+        });
+    },
+
+    resetSheet() {
+        if (!this.editable) {
+            return;
+        }
+        this.rows.forEach((row, idx) => {
+            row.status = this.baseline[idx]?.status ?? '';
+            row.remarks = this.baseline[idx]?.remarks ?? '';
+            row.showRemarks = Boolean(row.remarks);
+        });
+    },
+
+    get counts() {
+        const tallies = { present: 0, absent: 0, late: 0, leave: 0, unmarked: 0 };
+        this.rows.forEach((row) => {
+            if (row.status === 'present') tallies.present += 1;
+            else if (row.status === 'absent') tallies.absent += 1;
+            else if (row.status === 'late') tallies.late += 1;
+            else if (row.status === 'leave') tallies.leave += 1;
+            else tallies.unmarked += 1;
+        });
+        return tallies;
+    },
+
+    get changedCount() {
+        let diff = 0;
+        this.rows.forEach((row, idx) => {
+            const orig = this.baseline[idx];
+            if (!orig) return;
+            if (row.status !== orig.status || row.remarks !== orig.remarks) {
+                diff += 1;
+            }
+        });
+        return diff;
+    },
+
+    get isComplete() {
+        return this.rows.length > 0 && this.counts.unmarked === 0;
+    },
+}));
+
 window.Alpine = Alpine;
 window.UniTrackInputFormatters = inputFormatters;
 

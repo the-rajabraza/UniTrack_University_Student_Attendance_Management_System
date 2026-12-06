@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Teacher\AttendanceAuditController;
+use App\Http\Controllers\Teacher\AttendanceController;
+use App\Http\Controllers\Teacher\ClassSessionController;
 use App\Http\Controllers\Teacher\TeacherDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,3 +18,23 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/dashboard', TeacherDashboardController::class)->name('dashboard');
+
+// Phase 6.2 — Assigned Sections & Class Session Scheduling
+Route::get('/sections', [ClassSessionController::class, 'index'])->name('sections.index');
+Route::get('/sections/{section}', [ClassSessionController::class, 'showSection'])->name('sections.show');
+Route::get('/sections/{section}/sessions/create', [ClassSessionController::class, 'create'])
+    ->name('sections.sessions.create');
+Route::post('/sections/{section}/sessions', [ClassSessionController::class, 'store'])
+    ->name('sections.sessions.store');
+Route::get('/sessions/{session}/edit', [ClassSessionController::class, 'edit'])->name('sessions.edit');
+Route::put('/sessions/{session}', [ClassSessionController::class, 'update'])->name('sessions.update');
+Route::delete('/sessions/{session}', [ClassSessionController::class, 'destroy'])->name('sessions.destroy');
+
+// Phase 6.3 — Sub-60s Bulk Section Attendance Marking & 24h Edits
+Route::get('/sessions/{session}/attendance', [AttendanceController::class, 'edit'])
+    ->name('sessions.attendance.edit');
+Route::post('/sessions/{session}/attendance', [AttendanceController::class, 'store'])
+    ->name('sessions.attendance.store');
+
+// Phase 6.4 — Section-Scoped Immutable Audit History
+Route::get('/audits', [AttendanceAuditController::class, 'index'])->name('audits.index');

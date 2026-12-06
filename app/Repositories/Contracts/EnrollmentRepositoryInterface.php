@@ -21,6 +21,27 @@ interface EnrollmentRepositoryInterface
     public function getRosterForSection(int $sectionId): Collection;
 
     /**
+     * Retrieve only active enrollments for a section ordered alphabetically by student name.
+     *
+     * @return Collection<int, Enrollment>
+     */
+    public function getActiveRosterForSection(int $sectionId): Collection;
+
+    /**
+     * Return all active enrolled student IDs for a section (for strict attendance marking validation).
+     *
+     * @return list<int>
+     */
+    public function getActiveStudentIdsForSection(int $sectionId): array;
+
+    /**
+     * Retrieve active section enrollments for a student with course, department, semester, and teacher loaded.
+     *
+     * @return Collection<int, Enrollment>
+     */
+    public function getActiveForStudent(int $studentId, ?int $semesterId = null): Collection;
+
+    /**
      * Count currently active enrollments in a section (for capacity checks).
      */
     public function countActiveForSection(int $sectionId): int;

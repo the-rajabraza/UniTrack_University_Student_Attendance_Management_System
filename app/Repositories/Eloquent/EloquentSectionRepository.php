@@ -8,6 +8,7 @@ use App\Models\Section;
 use App\Repositories\Contracts\SectionRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Eloquent implementation of `SectionRepositoryInterface`.
@@ -19,6 +20,36 @@ final class EloquentSectionRepository extends BaseRepository implements SectionR
     protected function query(): Builder
     {
         return Section::query();
+    }
+
+    public function getAssignedToTeacher(int $teacherId, ?int $semesterId = null): Collection
+    {
+        $query = $this->query()
+            ->with(['course.department', 'semester'])
+            ->withCount([
+                'activeEnrollments',
+                'classSessions',
+                'classSessions as marked_sessions_count' => static fn (Builder $q) => $q->whereNotNull('marked_at'),
+            ])
+            ->where('teacher_id', $teacherId)
+            ->where('is_active', true);
+
+        if ($semesterId !== null) {
+            $query->where('semester_id', $semesterId);
+        }
+
+        return $query->orderBy('name')->get();
+    }
+
+    public function getAllWithCourse(?int $semesterId = null): Collection
+    {
+        $query = $this->query()->with(['course', 'semester']);
+
+        if ($semesterId !== null) {
+            $query->where('semester_id', $semesterId);
+        }
+
+        return $query->orderByDesc('is_active')->orderBy('name')->get();
     }
 
     public function paginateFiltered(array $filters = [], ?int $perPage = null): LengthAwarePaginator

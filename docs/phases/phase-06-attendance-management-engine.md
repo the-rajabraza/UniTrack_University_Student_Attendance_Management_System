@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 6.1: Attendance Repositories, DTOs & Calculation Service
+## Sub-Phase 6.1: Attendance Repositories, DTOs & Calculation Service — [DONE]
 
 ### Objective
 Establish the attendance persistence contracts and single source of truth for attendance percentages, shortage detection flags, and recovery/buffer class math.
@@ -32,7 +32,7 @@ Establish the attendance persistence contracts and single source of truth for at
 
 ---
 
-## Sub-Phase 6.2: Class Sessions Management (Teacher & Admin)
+## Sub-Phase 6.2: Class Sessions Management (Teacher & Admin) — [DONE]
 
 ### Objective
 Allow assigned Teachers (and Admins) to create, view, and manage class sessions cleanly for their sections with duplicate-slot and time-range validation.
@@ -61,7 +61,7 @@ Allow assigned Teachers (and Admins) to create, view, and manage class sessions 
 
 ---
 
-## Sub-Phase 6.3: Sub-60-Second Mobile-First Bulk Section Attendance Marking
+## Sub-Phase 6.3: Sub-60-Second Mobile-First Bulk Section Attendance Marking — [DONE]
 
 ### Objective
 Deliver UniTrack's signature fast, accurate, phone-friendly attendance marking workflow where a Teacher can record an entire 50-student class in under 60 seconds.
@@ -97,7 +97,7 @@ Deliver UniTrack's signature fast, accurate, phone-friendly attendance marking w
 
 ---
 
-## Sub-Phase 6.4: 24-Hour Edit Window Enforcement, Admin Override & Audit Trail Viewer
+## Sub-Phase 6.4: 24-Hour Edit Window Enforcement, Admin Override & Audit Trail Viewer — [DONE]
 
 ### Objective
 Enforce strict temporal integrity on attendance records while providing Administrators a transparent override workflow and full audit trail inspection.
@@ -124,8 +124,8 @@ Enforce strict temporal integrity on attendance records while providing Administ
 
 ## Phase 6 Exit Gate
 
-- [ ] `AttendanceCalculationService` unit-tested across all edge cases (`0` sessions, `75.00%`, `74.99%`, `Late`, `Leave`, recovery math).
-- [ ] Class session scheduling + sub-60s mobile-first bulk attendance marking works seamlessly on phones (`360px`) and desktops (`1440px+`).
-- [ ] 24-hour teacher edit window enforced via time-travel Pest tests; Admin override logs mandatory reason.
-- [ ] Immutable `attendance_audits` ledger records every create, edit, and override cleanly and renders in the Audit Viewer.
-- [ ] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.
+- [x] `AttendanceCalculationService` unit-tested across all edge cases (`0` sessions, `75.00%`, `74.99%`, `Late`, `Leave`, recovery math).
+- [x] Class session scheduling + sub-60s mobile-first bulk attendance marking works seamlessly on phones (`360px`) and desktops (`1440px+`).
+- [x] 24-hour teacher edit window enforced via time-travel Pest tests; Admin override logs mandatory reason.
+- [x] Immutable `attendance_audits` ledger records every create, edit, and override cleanly and renders in the Audit Viewer.
+- [x] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.

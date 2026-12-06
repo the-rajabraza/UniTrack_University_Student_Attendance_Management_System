@@ -32,6 +32,45 @@ final class EloquentEnrollmentRepository extends BaseRepository implements Enrol
             ->get();
     }
 
+    public function getActiveRosterForSection(int $sectionId): Collection
+    {
+        return $this->query()
+            ->select('enrollments.*')
+            ->join('users', 'enrollments.student_id', '=', 'users.id')
+            ->with(['student.department'])
+            ->where('enrollments.section_id', $sectionId)
+            ->where('enrollments.status', EnrollmentStatus::Active)
+            ->orderBy('users.name')
+            ->orderBy('users.roll_number')
+            ->get();
+    }
+
+    public function getActiveStudentIdsForSection(int $sectionId): array
+    {
+        return $this->query()
+            ->where('section_id', $sectionId)
+            ->active()
+            ->pluck('student_id')
+            ->map(static fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    public function getActiveForStudent(int $studentId, ?int $semesterId = null): Collection
+    {
+        $query = $this->query()
+            ->with(['section.course.department', 'section.semester', 'section.teacher'])
+            ->where('student_id', $studentId)
+            ->where('status', EnrollmentStatus::Active);
+
+        if ($semesterId !== null) {
+            $query->whereHas('section', static function (Builder $sectionQuery) use ($semesterId): void {
+                $sectionQuery->where('semester_id', $semesterId);
+            });
+        }
+
+        return $query->orderByDesc('enrolled_at')->get();
+    }
+
     public function countActiveForSection(int $sectionId): int
     {
         return $this->query()
