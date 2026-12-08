@@ -107,6 +107,19 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // Dedicated stderr channel for `MAIL_MAILER=log` so rendered emails appear in
+        // Dokploy Logs while keeping the rest of the app quiet at `LOG_LEVEL=warning`.
+        'mail_stderr' => [
+            'driver' => 'monolog',
+            'level' => 'debug',
+            'handler' => StreamHandler::class,
+            'handler_with' => [
+                'stream' => 'php://stderr',
+            ],
+            'formatter' => env('LOG_STDERR_FORMATTER'),
+            'processors' => [PsrLogMessageProcessor::class],
+        ],
+
         'syslog' => [
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),

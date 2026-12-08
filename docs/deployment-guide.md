@@ -176,7 +176,7 @@ php artisan queue:monitor database # Check pending job depth
 ```
 
 ### Inspecting Logs & Clearing Caches
-- **Runtime Logs**: Available directly in **Dokploy → Logs** (`LOG_CHANNEL=stderr` streams Laravel, Nginx, PHP-FPM, and Supervisor logs cleanly to Docker stdout/stderr).
+- **Runtime Logs**: Available directly in **Dokploy → Logs** (`LOG_CHANNEL=stderr` streams Laravel, Nginx, PHP-FPM, and Supervisor logs cleanly to Docker stdout/stderr). Every service in `docker-compose.yml` enforces Docker log rotation (`max-size: 5m`, `max-file: 2`, max `10 MB` per service) so logs never fill host disk space. When `MAIL_MAILER=log`, set `MAIL_LOG_CHANNEL=mail_stderr` to view emails live in Dokploy Logs, or `MAIL_LOG_CHANNEL=null` to discard silently.
 - **Clear & Rebuild Caches** (only needed if you change runtime env vars without redeploying):
   ```bash
   php artisan optimize:clear

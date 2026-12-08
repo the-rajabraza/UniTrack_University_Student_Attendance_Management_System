@@ -52,6 +52,7 @@ services:
       QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
 
       MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_LOG_CHANNEL: ${MAIL_LOG_CHANNEL:-mail_stderr}
       MAIL_HOST: ${MAIL_HOST:-}
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_USERNAME: ${MAIL_USERNAME:-}
@@ -72,6 +73,11 @@ services:
       FORCE_DEMO_SEEDER: ${FORCE_DEMO_SEEDER:-false}
     volumes:
       - unitrack_storage:/var/www/html/storage/app
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     networks:
       - unitrack_internal
       - dokploy-network
@@ -95,6 +101,11 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     networks:
       - unitrack_internal
 
@@ -112,6 +123,11 @@ services:
       PMA_ARBITRARY: 0
       PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:-https://db.unitrack.rajabrazaprojects.qzz.io/}
       UPLOAD_LIMIT: 64M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
     networks:
       - unitrack_internal
       - dokploy-network
