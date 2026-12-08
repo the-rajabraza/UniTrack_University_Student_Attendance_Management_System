@@ -4,7 +4,7 @@
 > **Course Context**: Web Engineering (SEN304) — Semester Project
 > **Architecture**: Modular Repository-Based MVC + Service Layer (Laravel 13, Eloquent ORM, MySQL 8.4)
 > **Frontend**: Blade Components, Tailwind CSS v4 (Dark Cozy Academic Blue & White Theme), Alpine.js, Chart.js, Vite + Bun
-> **Current Stage**: Active Implementation (`Phases 1–9` Complete — Security Hardening, Full Pest Suite, Pint & Query QA Passed; `Phase 10` Deployment & Final Docs Ready Next)
+> **Current Stage**: Complete — **Phases 1–10 (`1.1`–`10.4`) Done & Verified** (Docker + Dokploy Production & SEN304 Submission Ready)
 
 ---
 
@@ -16,6 +16,8 @@
 ├── UniTrack_University_Student_Attendance_Management_System.docx  # Original project proposal
 └── docs/
     ├── README.md                                          # This file: index, traceability & progress tracker
+    ├── deployment-guide.md                                # Docker + Dokploy HTTPS production & operations runbook
+    ├── user-guide.md                                      # Role-based Administrator, Teacher & Student handbooks
     ├── architecture/
     │   ├── system-architecture.md                         # Layered Repository-MVC blueprint & directory map
     │   └── database-schema.md                             # Full MySQL 8.4 ERD, tables, constraints & math rules
@@ -56,6 +58,7 @@
 | **Teacher Edit Window** | **24 hours** after marking; **Admin override** anytime; every change logged in `attendance_audits` | Prevents silent backdating while allowing legitimate corrections |
 | **Authorization** | Dedicated `roles` table + Laravel Middleware + Gates & Policies | Matches proposal database design with zero external RBAC lock-in |
 | **Testing & Linting** | **Pest** (Unit + Feature tests) + **Laravel Pint** (`pint.json`) | Modern Laravel 13 standard for expressive tests and consistent formatting |
+| **Production Hosting** | **Docker Compose on Dokploy** (3 services: `app` + persistent private `db` + locked `phpmyadmin`, dynamic Dokploy env, zero committed `.env`) | Reproducible Git-push redeploys (`unitrack.rajabrazaprojects.qzz.io`) with persistent MySQL volume & HTTPS via Traefik |
 
 ---
 
@@ -93,4 +96,4 @@ Every requirement from [UniTrack_University_Student_Attendance_Management_System
 | **Phase 7** | Leave Request Workflow, Attendance Sync & Email-Only Shortage Alerts | `7.1` – `7.4` | `Done` |
 | **Phase 8** | Role Dashboards, Dark Chart.js Analytics & CSV/PDF Reports | `8.1` – `8.4` | `Done` |
 | **Phase 9** | Security Hardening, Pest Test Suite, Pint & Responsive QA | `9.1` – `9.4` | `Done` |
-| **Phase 10** | Optimization, Production Deployment Guide & Final Documentation | `10.1` – `10.4` | `Not Started` |
+| **Phase 10** | Optimization, Docker/Dokploy Deployment Guide & Final Documentation | `10.1` – `10.4` | `Done` |

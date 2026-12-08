@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\LeaveRequest;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -12,8 +14,16 @@ use Illuminate\Notifications\Notification;
  * Email-only notification sent to a section's assigned Teacher when an enrolled
  * Student submits a new leave request (skipped silently if Teacher has no email).
  */
-final class LeaveRequestSubmittedNotification extends Notification
+final class LeaveRequestSubmittedNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    public int $tries = 3;
+
+    public int $backoff = 60;
+
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         public readonly LeaveRequest $leaveRequest,
     ) {}

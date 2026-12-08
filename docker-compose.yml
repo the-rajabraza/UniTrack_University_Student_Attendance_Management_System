@@ -1,0 +1,129 @@
+# =============================================================================
+# UniTrack Production Docker Compose Stack (Dokploy — 3 Services)
+# =============================================================================
+# Services:
+#   1. `app`        -> https://unitrack.rajabrazaprojects.qzz.io/  (Nginx + PHP 8.3-FPM + Queue Worker)
+#   2. `db`         -> Private MySQL 8.4 (persistent volume, ZERO public port)
+#   3. `phpmyadmin` -> https://db.unitrack.rajabrazaprojects.qzz.io/ (locked to internal `db` host)
+#
+# All secrets are injected dynamically via Dokploy -> Environment (never commit `.env`).
+# Code in `app` is rebuilt fresh on every GitHub push while `unitrack_mysql_data` persists.
+# =============================================================================
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "80"
+    environment:
+      APP_NAME: ${APP_NAME:-UniTrack}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY:?Set APP_KEY in Dokploy Environment}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:-https://unitrack.rajabrazaprojects.qzz.io}
+      APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
+      APP_LOCALE: ${APP_LOCALE:-en}
+      APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
+      LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in Dokploy Environment}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in Dokploy Environment}
+      DB_PASSWORD: ${DB_PASSWORD:?Set strong DB_PASSWORD in Dokploy Environment}
+
+      SESSION_DRIVER: ${SESSION_DRIVER:-database}
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+      SESSION_ENCRYPT: ${SESSION_ENCRYPT:-true}
+      SESSION_HTTP_ONLY: ${SESSION_HTTP_ONLY:-true}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+      SESSION_SAME_SITE: ${SESSION_SAME_SITE:-lax}
+
+      CACHE_STORE: ${CACHE_STORE:-database}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SCHEME: ${MAIL_SCHEME:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@unitrack.rajabrazaprojects.qzz.io}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-UniTrack}
+
+      UNITRACK_SHORTAGE_THRESHOLD: ${UNITRACK_SHORTAGE_THRESHOLD:-75.00}
+      UNITRACK_TEACHER_EDIT_WINDOW_HOURS: ${UNITRACK_TEACHER_EDIT_WINDOW_HOURS:-24}
+      UNITRACK_LATE_COUNTS_AS_PRESENT: ${UNITRACK_LATE_COUNTS_AS_PRESENT:-true}
+      UNITRACK_APPROVED_LEAVE_COUNTS_AS_PRESENT: ${UNITRACK_APPROVED_LEAVE_COUNTS_AS_PRESENT:-true}
+      UNITRACK_EMAIL_ALERTS: ${UNITRACK_EMAIL_ALERTS:-true}
+      UNITRACK_SHORTAGE_COOLDOWN_HOURS: ${UNITRACK_SHORTAGE_COOLDOWN_HOURS:-24}
+
+      # Optional showcase flag: set RUN_DEMO_SEEDER=true in Dokploy on first launch to populate demo data
+      RUN_DEMO_SEEDER: ${RUN_DEMO_SEEDER:-false}
+      FORCE_DEMO_SEEDER: ${FORCE_DEMO_SEEDER:-false}
+    volumes:
+      - unitrack_storage:/var/www/html/storage/app
+    networks:
+      - unitrack_internal
+      - dokploy-network
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in Dokploy Environment}
+      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in Dokploy Environment}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set strong DB_PASSWORD in Dokploy Environment}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set strong DB_ROOT_PASSWORD in Dokploy Environment}
+    volumes:
+      - unitrack_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - unitrack_internal
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_ARBITRARY: 0
+      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:-https://db.unitrack.rajabrazaprojects.qzz.io/}
+      UPLOAD_LIMIT: 64M
+    networks:
+      - unitrack_internal
+      - dokploy-network
+
+volumes:
+  unitrack_mysql_data:
+    driver: local
+  unitrack_storage:
+    driver: local
+
+networks:
+  unitrack_internal:
+    driver: bridge
+  dokploy-network:
+    external: true

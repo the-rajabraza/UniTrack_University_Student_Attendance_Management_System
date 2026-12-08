@@ -132,3 +132,15 @@ UNITRACK_SHORTAGE_COOLDOWN_HOURS=24
   - Backend: `php artisan serve` (or Laragon Apache/Nginx vhost)
   - Frontend HMR: `bun run dev`
 - Ensure `C:\Laragon\laragon\bin\mysql\mysql-8.4.3-winx64\bin` is accessible or start MySQL from the Laragon control panel before running migrations.
+
+---
+
+## 5. Production Architecture (Docker + Dokploy)
+
+UniTrack deploys to production via **Docker Compose on Dokploy** with **zero `.env` committed to Git** (all production secrets are pasted dynamically into Dokploy's Environment tab):
+
+| Service | Container Role | Persistence | Public Domain (via Dokploy Traefik HTTPS) |
+| :--- | :--- | :--- | :--- |
+| **`app`** | Multi-stage `Dockerfile` (Bun builds Vite assets → Composer installs `--no-dev` → PHP 8.3-FPM + Nginx + Supervisor running `php artisan queue:work`) | **Non-persistent code** (rebuilt fresh on every `git push`); named volume only for `storage/app` | `https://unitrack.rajabrazaprojects.qzz.io/` |
+| **`db`** | Official `mysql:8.4` (`utf8mb4_unicode_ci`), private internal network ONLY (`3306` never exposed publicly) | **Persistent named volume** (`unitrack_mysql_data:/var/lib/mysql`) — survives all code redeploys | None (private internal network) |
+| **`phpmyadmin`** | Official `phpmyadmin:5` locked via `PMA_ARBITRARY=0` strictly to internal host `db` | Stateless | `https://db.unitrack.rajabrazaprojects.qzz.io/` |

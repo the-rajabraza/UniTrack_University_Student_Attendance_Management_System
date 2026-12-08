@@ -6,6 +6,8 @@ namespace App\Notifications;
 
 use App\DTOs\Attendance\AttendanceSummaryData;
 use App\Models\Section;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -13,11 +15,21 @@ use Illuminate\Notifications\Notification;
  * Email-only alert dispatched when a Student's attendance in an active section
  * drops strictly below the configured 75.00% threshold.
  *
+ * Implements `ShouldQueue` so production runs non-blocking via `QUEUE_CONNECTION=database`
+ * while local development (`QUEUE_CONNECTION=sync`) delivers immediately.
  * Strictly checks `filled($notifiable->email)` and returns `[]` when no email
  * address is on file (never uses database/in-app/SMS channels).
  */
-final class AttendanceShortageNotification extends Notification
+final class AttendanceShortageNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    public int $tries = 3;
+
+    public int $backoff = 60;
+
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         public readonly Section $section,
         public readonly AttendanceSummaryData $summary,

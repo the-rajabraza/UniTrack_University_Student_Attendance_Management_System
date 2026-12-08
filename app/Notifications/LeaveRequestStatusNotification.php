@@ -6,6 +6,8 @@ namespace App\Notifications;
 
 use App\Enums\LeaveRequestStatus;
 use App\Models\LeaveRequest;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -13,8 +15,16 @@ use Illuminate\Notifications\Notification;
  * Email-only notification sent to a Student when their leave request is approved
  * or rejected (skipped silently if the Student has not added an email address).
  */
-final class LeaveRequestStatusNotification extends Notification
+final class LeaveRequestStatusNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    public int $tries = 3;
+
+    public int $backoff = 60;
+
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(
         public readonly LeaveRequest $leaveRequest,
         public readonly int $syncedSessionsCount = 0,

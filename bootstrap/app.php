@@ -33,6 +33,10 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust Dokploy / Traefik reverse-proxy headers (`X-Forwarded-Proto`, `X-Forwarded-For`)
+        // so HTTPS URL generation, Secure cookies, HSTS, and client IP rate limiting work accurately.
+        $middleware->trustProxies(at: '*');
+
         $middleware->web(append: [
             SecurityHeaders::class,
         ]);

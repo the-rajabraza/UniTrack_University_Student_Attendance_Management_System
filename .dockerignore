@@ -1,0 +1,31 @@
+# Version control & local secrets (NEVER bake .env into Docker images)
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Local dependency caches & build outputs (rebuilt cleanly in multi-stage Dockerfile)
+vendor
+node_modules
+public/build
+public/hot
+package-lock.json
+
+# Runtime storage artifacts & test caches
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing
+bootstrap/cache/*.php
+!bootstrap/cache/.gitignore
+.phpunit.result.cache
+
+# Non-runtime docs & proposal artifacts
+tests
+docs
+*.docx
+.vscode
+.idea

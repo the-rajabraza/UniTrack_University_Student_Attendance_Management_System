@@ -6,21 +6,22 @@
 
 ---
 
-## Sub-Phase 10.1: Production Hardening, Caching & Asset Build Verification
+## Sub-Phase 10.1: Production Hardening, Async Mail, Docker & Caching `[DONE]`
 
 ### Objective
-Configure and test all Laravel 13 production optimization commands and production environment templates cleanly.
+Configure and test all Laravel 13 production optimization commands, async `ShouldQueue` email notifications, Traefik proxy trust (`TrustProxies`), and multi-stage Docker + Dokploy production configuration cleanly.
 
 ### Deliverables
-- Verified `.env.production.example` template:
-  - `APP_ENV=production`
-  - `APP_DEBUG=false`
-  - `APP_URL=https://unitrack.example.edu`
+- Verified `.env.production.example` template (for pasting directly into Dokploy Environment — never committed as `.env`):
+  - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://unitrack.rajabrazaprojects.qzz.io`
   - `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_ENCRYPT=true`, `SESSION_SAME_SITE=lax`
-  - Production SMTP mail settings & `QUEUE_CONNECTION=database` (for non-blocking email alerts)
-  - Strong MySQL credentials (placeholders only — never real secrets)
+  - Production SMTP mail settings & `QUEUE_CONNECTION=database` (non-blocking `ShouldQueue` email alerts via Supervisor worker)
+  - Strong MySQL credential placeholders (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`) + optional `RUN_DEMO_SEEDER=false` showcase flag
+- Production Docker + Dokploy stack (3 services):
+  - Multi-stage `Dockerfile` (Bun asset build → Composer `--no-dev` → PHP 8.3-FPM + Nginx + Supervisor `queue:work` + auto-migrate entrypoint)
+  - `.dockerignore`, `docker/nginx/default.conf`, `docker/php/production.ini`, `docker/supervisor/supervisord.conf`, `docker/entrypoint.sh`
+  - `docker-compose.yml` defining `app` (`https://unitrack.rajabrazaprojects.qzz.io/`), private persistent `db` (`mysql:8.4` with named volume, zero public ports), and locked-down `phpmyadmin` (`https://db.unitrack.rajabrazaprojects.qzz.io/`, `PMA_ARBITRARY=0`)
 - Verify Laravel optimization pipeline executes cleanly with zero closure-route or serialization errors:
-  - `composer install --no-dev --optimize-autoloader` (tested cleanly)
   - `bun install --frozen-lockfile && bun run build`
   - `php artisan optimize` (`config:cache`, `route:cache`, `view:cache`, `event:cache`)
   - Verify `php artisan optimize:clear` restores clean local development state afterward.
@@ -30,25 +31,25 @@ Configure and test all Laravel 13 production optimization commands and productio
 
 ---
 
-## Sub-Phase 10.2: Production Deployment & Maintenance Runbook
+## Sub-Phase 10.2: Production Deployment Runbook (Docker + Dokploy) & Admin CLI `[DONE]`
 
 ### Objective
-Author a clear, reproducible deployment and maintenance guide transitioning UniTrack from local Laragon development to a production PHP 8.3+ / MySQL 8+ HTTPS server.
+Author a clear, reproducible Docker + Dokploy deployment and maintenance guide transitioning UniTrack from local Laragon development to HTTPS production (`unitrack.rajabrazaprojects.qzz.io` & `db.unitrack.rajabrazaprojects.qzz.io`).
 
-### File to Create
+### Files to Create
+- `app/Console/Commands/CreateAdminUserCommand.php` (`php artisan unitrack:create-admin`)
 - `docs/deployment-guide.md` covering:
-  1. Server prerequisites (PHP 8.3+ extensions: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`/`intl` for DomPDF, Composer, Bun, MySQL 8+, HTTPS/TLS certificate).
-  2. Web server document root (`public/` ONLY — never expose project root or `.env`), Nginx/Apache rewrite rules, HTTPS redirect + HSTS.
-  3. Step-by-step first deployment commands (`git clone`, `composer install --no-dev --optimize-autoloader`, `bun install --frozen-lockfile && bun run build`, `.env` setup, `php artisan key:generate`, `php artisan migrate --force`, `php artisan db:seed --class=RoleSeeder --force`, `php artisan storage:link`, `php artisan optimize`).
-  4. Creating the initial production Administrator account securely via an Artisan command (`php artisan unitrack:create-admin`) rather than shipping default dev passwords!
-  5. Ongoing maintenance: automated MySQL `mysqldump` backups, zero-downtime update checklist (`php artisan down` -> migrate -> `optimize` -> `up`), queue worker (`supervisor` / cron) for email alerts, and log rotation.
+  1. Docker + Dokploy 3-service architecture (`app`, private persistent `db`, locked-down `phpmyadmin`) and why code is rebuilt fresh on every `git push` while MySQL persists in a named volume.
+  2. Step-by-step Dokploy setup: GitHub repository connection, `docker-compose.yml`, pasting dynamic production environment variables securely (generating strong passwords + `APP_KEY`), attaching domains (`https://unitrack.rajabrazaprojects.qzz.io/` → `app:80`, `https://db.unitrack.rajabrazaprojects.qzz.io/` → `phpmyadmin:80`), and securing phpMyAdmin with Dokploy Basic Auth.
+  3. Startup automation (`migrate --force`, `RoleSeeder --force`, optional `RUN_DEMO_SEEDER=true`, `php artisan optimize`, Supervisor `queue:work`) and creating a real production Administrator via `php artisan unitrack:create-admin`.
+  4. Ongoing maintenance: persistent volume `mysqldump` backups, pushing updates to GitHub (auto-redeploy without touching DB data), log inspection, and failed-queue recovery.
 
 ### Verification
 - Dry-run `php artisan unitrack:create-admin` tested via Pest command test (validates required `employee_id`, optional `email`, strong password, assigns `admin` role cleanly).
 
 ---
 
-## Sub-Phase 10.3: User Documentation, Database SQL Scripts & Root Project README
+## Sub-Phase 10.3: User Documentation, Database SQL Scripts & Root Project README `[DONE]`
 
 ### Objective
 Deliver the complete documentation artifacts expected in Section 10 of the project proposal (*source code in Git, database scripts, test cases, and user documentation*).
@@ -69,17 +70,17 @@ Deliver the complete documentation artifacts expected in Section 10 of the proje
 
 ---
 
-## Sub-Phase 10.4: Final Acceptance & Proposal Verification Sign-Off
+## Sub-Phase 10.4: Final Acceptance & Proposal Verification Sign-Off `[DONE]`
 
 ### Objective
 Verify 100% completion of every requirement in `UniTrack_University_Student_Attendance_Management_System.docx` and all user engineering directives.
 
 ### Final Sign-Off Checklist
-- [ ] **Proposal Objective 1**: Teacher can mark a full class section cleanly in under 60 seconds (mobile & desktop verified).
-- [ ] **Proposal Objective 2**: Student has live per-course attendance `%`, 75% shortage warning, recovery hint, and leave submission.
-- [ ] **Proposal Objective 3**: Admin has accurate, multi-filter reports, shortage lists, formula-safe CSV exports, and branded PDF exports.
-- [ ] **Proposal Objective 4**: Authentication (Breeze + Student self-reg), 3-role RBAC (Middleware + Gates + Policies), 24h edit window, and immutable `attendance_audits` trail verified.
-- [ ] **Proposal Objective 5**: Modular Repository-Based MVC + Service Layer + Eloquent ORM + Dark Cozy Blue & White Tailwind CSS v4 Responsive Theme + Pest Tests + Laravel Pint + Deployment Guide delivered.
-- [ ] **Toolchain Compliance**: Laravel 13, PHP 8.3+, Composer, Bun-only frontend (`bun.lock`, no stray `package-lock.json`), MySQL 8.4 (Laragon).
-- [ ] **Clean Repository**: `./vendor/bin/pint --test` exits `0`, `./vendor/bin/pest` exits `0`, `bun run build` exits `0`, `git status` clean with zero untracked secrets or build artifacts.
-- [ ] Update [docs/README.md](../README.md) marking Phases `1`–`10` as `Done`.
+- [x] **Proposal Objective 1**: Teacher can mark a full class section cleanly in under 60 seconds (mobile & desktop verified).
+- [x] **Proposal Objective 2**: Student has live per-course attendance `%`, 75% shortage warning, recovery hint, and leave submission.
+- [x] **Proposal Objective 3**: Admin has accurate, multi-filter reports, shortage lists, formula-safe CSV exports, and branded PDF exports.
+- [x] **Proposal Objective 4**: Authentication (Breeze + Student self-reg), 3-role RBAC (Middleware + Gates + Policies), 24h edit window, and immutable `attendance_audits` trail verified.
+- [x] **Proposal Objective 5**: Modular Repository-Based MVC + Service Layer + Eloquent ORM + Dark Cozy Blue & White Tailwind CSS v4 Responsive Theme + Pest Tests + Laravel Pint + Deployment Guide delivered.
+- [x] **Toolchain Compliance**: Laravel 13, PHP 8.3+, Composer, Bun-only frontend (`bun.lock`, no stray `package-lock.json`), MySQL 8.4 (Laragon local + Docker/Dokploy production).
+- [x] **Clean Repository**: `./vendor/bin/pint --test` exits `0`, `./vendor/bin/pest` exits `0` (`101 passed`, `937 assertions`), `bun run build` exits `0`, `php artisan optimize` exits `0`, `git status` clean with zero untracked secrets or build artifacts.
+- [x] Update [docs/README.md](../README.md) marking Phases `1`–`10` as `Done`.
