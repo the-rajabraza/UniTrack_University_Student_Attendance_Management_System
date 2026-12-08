@@ -13,14 +13,14 @@ Configure and test all Laravel 13 production optimization commands, async `Shoul
 
 ### Deliverables
 - Verified `.env.production.example` template (for pasting directly into Dokploy Environment — never committed as `.env`):
-  - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://unitrack.rajabrazaprojects.qzz.io`
+  - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://unitrack.example.com`, `APP_TIMEZONE=Asia/Karachi` (shared across all 3 Docker services)
   - `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_ENCRYPT=true`, `SESSION_SAME_SITE=lax`
   - Production SMTP mail settings & `QUEUE_CONNECTION=database` (non-blocking `ShouldQueue` email alerts via Supervisor worker)
   - Strong MySQL credential placeholders (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`) + optional `RUN_DEMO_SEEDER=false` showcase flag
 - Production Docker + Dokploy stack (3 services):
   - Multi-stage `Dockerfile` (Bun asset build → Composer `--no-dev` → PHP 8.3-FPM + Nginx + Supervisor `queue:work` + auto-migrate entrypoint)
   - `.dockerignore`, `docker/nginx/default.conf`, `docker/php/production.ini`, `docker/supervisor/supervisord.conf`, `docker/entrypoint.sh`
-  - `docker-compose.yml` defining `app` (`https://unitrack.rajabrazaprojects.qzz.io/`), private persistent `db` (`mysql:8.4` with named volume, zero public ports), and locked-down `phpmyadmin` (`https://db.unitrack.rajabrazaprojects.qzz.io/`, `PMA_ARBITRARY=0`)
+  - `docker-compose.yml` defining `app` (HTTPS via Dokploy `APP_URL`), private persistent `db` (`mysql:8.4` with named volume, zero public ports), and locked-down `phpmyadmin` (HTTPS via Dokploy `PMA_ABSOLUTE_URI`, `PMA_ARBITRARY=0`)
 - Verify Laravel optimization pipeline executes cleanly with zero closure-route or serialization errors:
   - `bun install --frozen-lockfile && bun run build`
   - `php artisan optimize` (`config:cache`, `route:cache`, `view:cache`, `event:cache`)
@@ -34,13 +34,13 @@ Configure and test all Laravel 13 production optimization commands, async `Shoul
 ## Sub-Phase 10.2: Production Deployment Runbook (Docker + Dokploy) & Admin CLI `[DONE]`
 
 ### Objective
-Author a clear, reproducible Docker + Dokploy deployment and maintenance guide transitioning UniTrack from local Laragon development to HTTPS production (`unitrack.rajabrazaprojects.qzz.io` & `db.unitrack.rajabrazaprojects.qzz.io`).
+Author a clear, reproducible Docker + Dokploy deployment and maintenance guide transitioning UniTrack from local Laragon development to HTTPS production with dynamic Dokploy domains & environment secrets.
 
 ### Files to Create
 - `app/Console/Commands/CreateAdminUserCommand.php` (`php artisan unitrack:create-admin`)
 - `docs/deployment-guide.md` covering:
   1. Docker + Dokploy 3-service architecture (`app`, private persistent `db`, locked-down `phpmyadmin`) and why code is rebuilt fresh on every `git push` while MySQL persists in a named volume.
-  2. Step-by-step Dokploy setup: GitHub repository connection, `docker-compose.yml`, pasting dynamic production environment variables securely (generating strong passwords + `APP_KEY`), attaching domains (`https://unitrack.rajabrazaprojects.qzz.io/` → `app:80`, `https://db.unitrack.rajabrazaprojects.qzz.io/` → `phpmyadmin:80`), and securing phpMyAdmin with Dokploy Basic Auth.
+  2. Step-by-step Dokploy setup: GitHub repository connection, `docker-compose.yml`, pasting dynamic production environment variables securely (generating strong passwords + `APP_KEY`), attaching custom HTTPS domains (`app:80` and `phpmyadmin:80`), and securing phpMyAdmin with Dokploy Basic Auth.
   3. Startup automation (`migrate --force`, `RoleSeeder --force`, optional `RUN_DEMO_SEEDER=true`, `php artisan optimize`, Supervisor `queue:work`) and creating a real production Administrator via `php artisan unitrack:create-admin`.
   4. Ongoing maintenance: persistent volume `mysqldump` backups, pushing updates to GitHub (auto-redeploy without touching DB data), log inspection, and failed-queue recovery.
 

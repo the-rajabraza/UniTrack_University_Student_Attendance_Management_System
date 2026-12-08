@@ -99,9 +99,9 @@ All seeded development accounts share the demo password: **`Password@123`**
 
 UniTrack ships ready for **Dokploy** via [Dockerfile](Dockerfile), [docker-compose.yml](docker-compose.yml), and [.env.production.example](.env.production.example):
 
-- **`app`** → `https://unitrack.rajabrazaprojects.qzz.io/` (Nginx + PHP 8.3-FPM + Supervisor `queue:work database`; rebuilt fresh from GitHub on every push).
+- **`app`** → Your application HTTPS domain (`APP_URL` in Dokploy Environment; Nginx + PHP 8.3-FPM + Supervisor `queue:work database`; rebuilt fresh from GitHub on every push).
 - **`db`** → Private `mysql:8.4` on internal Docker network `unitrack_internal` (**zero public ports**, persistent named volume `unitrack_mysql_data` survives every deploy).
-- **`phpmyadmin`** → `https://db.unitrack.rajabrazaprojects.qzz.io/` (locked strictly to internal `db` host via `PMA_ARBITRARY=0`).
+- **`phpmyadmin`** → Your database admin HTTPS domain (`PMA_ABSOLUTE_URI` in Dokploy Environment; locked strictly to internal `db` host via `PMA_ARBITRARY=0`).
 
 See the complete step-by-step runbook in [docs/deployment-guide.md](docs/deployment-guide.md).
 

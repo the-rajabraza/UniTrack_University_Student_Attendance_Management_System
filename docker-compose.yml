@@ -2,9 +2,9 @@
 # UniTrack Production Docker Compose Stack (Dokploy — 3 Services)
 # =============================================================================
 # Services:
-#   1. `app`        -> https://unitrack.rajabrazaprojects.qzz.io/  (Nginx + PHP 8.3-FPM + Queue Worker)
+#   1. `app`        -> Configured via Dokploy Domain + `APP_URL` (Nginx + PHP 8.3-FPM + Queue Worker)
 #   2. `db`         -> Private MySQL 8.4 (persistent volume, ZERO public port)
-#   3. `phpmyadmin` -> https://db.unitrack.rajabrazaprojects.qzz.io/ (locked to internal `db` host)
+#   3. `phpmyadmin` -> Configured via Dokploy Domain + `PMA_ABSOLUTE_URI` (locked to internal `db` host)
 #
 # All secrets are injected dynamically via Dokploy -> Environment (never commit `.env`).
 # Code in `app` is rebuilt fresh on every GitHub push while `unitrack_mysql_data` persists.
@@ -26,8 +26,9 @@ services:
       APP_ENV: ${APP_ENV:-production}
       APP_KEY: ${APP_KEY:?Set APP_KEY in Dokploy Environment}
       APP_DEBUG: ${APP_DEBUG:-false}
-      APP_URL: ${APP_URL:-https://unitrack.rajabrazaprojects.qzz.io}
-      APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
+      APP_URL: ${APP_URL:?Set APP_URL in Dokploy Environment}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Karachi}
+      TZ: ${APP_TIMEZONE:-Asia/Karachi}
       APP_LOCALE: ${APP_LOCALE:-en}
       APP_FALLBACK_LOCALE: ${APP_FALLBACK_LOCALE:-en}
       LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
@@ -58,7 +59,7 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_SCHEME: ${MAIL_SCHEME:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@unitrack.rajabrazaprojects.qzz.io}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@example.com}
       MAIL_FROM_NAME: ${MAIL_FROM_NAME:-UniTrack}
 
       UNITRACK_SHORTAGE_THRESHOLD: ${UNITRACK_SHORTAGE_THRESHOLD:-75.00}
@@ -89,6 +90,7 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
+      TZ: ${APP_TIMEZONE:-Asia/Karachi}
       MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in Dokploy Environment}
       MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in Dokploy Environment}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Set strong DB_PASSWORD in Dokploy Environment}
@@ -118,10 +120,11 @@ services:
     expose:
       - "80"
     environment:
+      TZ: ${APP_TIMEZONE:-Asia/Karachi}
       PMA_HOST: db
       PMA_PORT: 3306
       PMA_ARBITRARY: 0
-      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:-https://db.unitrack.rajabrazaprojects.qzz.io/}
+      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI:-}
       UPLOAD_LIMIT: 64M
     logging:
       driver: "json-file"

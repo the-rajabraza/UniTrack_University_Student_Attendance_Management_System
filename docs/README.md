@@ -58,7 +58,7 @@
 | **Teacher Edit Window** | **24 hours** after marking; **Admin override** anytime; every change logged in `attendance_audits` | Prevents silent backdating while allowing legitimate corrections |
 | **Authorization** | Dedicated `roles` table + Laravel Middleware + Gates & Policies | Matches proposal database design with zero external RBAC lock-in |
 | **Testing & Linting** | **Pest** (Unit + Feature tests) + **Laravel Pint** (`pint.json`) | Modern Laravel 13 standard for expressive tests and consistent formatting |
-| **Production Hosting** | **Docker Compose on Dokploy** (3 services: `app` + persistent private `db` + locked `phpmyadmin`, dynamic Dokploy env, zero committed `.env`) | Reproducible Git-push redeploys (`unitrack.rajabrazaprojects.qzz.io`) with persistent MySQL volume & HTTPS via Traefik |
+| **Production Hosting** | **Docker Compose on Dokploy** (3 services: `app` + persistent private `db` + locked `phpmyadmin`, dynamic Dokploy env, zero committed `.env`) | Reproducible Git-push redeploys with custom HTTPS domains, persistent MySQL volume & Traefik TLS |
 
 ---
 

@@ -141,6 +141,6 @@ UniTrack deploys to production via **Docker Compose on Dokploy** with **zero `.e
 
 | Service | Container Role | Persistence | Public Domain (via Dokploy Traefik HTTPS) |
 | :--- | :--- | :--- | :--- |
-| **`app`** | Multi-stage `Dockerfile` (Bun builds Vite assets → Composer installs `--no-dev` → PHP 8.3-FPM + Nginx + Supervisor running `php artisan queue:work`) | **Non-persistent code** (rebuilt fresh on every `git push`); named volume only for `storage/app` | `https://unitrack.rajabrazaprojects.qzz.io/` |
+| **`app`** | Multi-stage `Dockerfile` (Bun builds Vite assets → Composer installs `--no-dev` → PHP 8.3-FPM + Nginx + Supervisor running `php artisan queue:work`) | **Non-persistent code** (rebuilt fresh on every `git push`); named volume only for `storage/app` | Configured dynamically via Dokploy (`APP_URL`) |
 | **`db`** | Official `mysql:8.4` (`utf8mb4_unicode_ci`), private internal network ONLY (`3306` never exposed publicly) | **Persistent named volume** (`unitrack_mysql_data:/var/lib/mysql`) — survives all code redeploys | None (private internal network) |
-| **`phpmyadmin`** | Official `phpmyadmin:5` locked via `PMA_ARBITRARY=0` strictly to internal host `db` | Stateless | `https://db.unitrack.rajabrazaprojects.qzz.io/` |
+| **`phpmyadmin`** | Official `phpmyadmin:5` locked via `PMA_ARBITRARY=0` strictly to internal host `db` | Stateless | Configured dynamically via Dokploy (`PMA_ABSOLUTE_URI`) |

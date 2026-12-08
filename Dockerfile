@@ -63,6 +63,7 @@ RUN apk add --no-cache \
         nginx \
         supervisor \
         curl \
+        tzdata \
         icu-dev \
         libpng-dev \
         libjpeg-turbo-dev \

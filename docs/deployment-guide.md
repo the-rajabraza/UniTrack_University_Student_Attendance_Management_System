@@ -1,8 +1,8 @@
 # UniTrack — Production Deployment & Maintenance Runbook (Docker + Dokploy)
 
 > **Target Platform**: Docker Compose on **Dokploy** (Traefik HTTPS reverse proxy + Let's Encrypt SSL)
-> **Application Domain**: `https://unitrack.rajabrazaprojects.qzz.io/`
-> **phpMyAdmin Domain**: `https://db.unitrack.rajabrazaprojects.qzz.io/`
+> **Application Domain**: Configured dynamically via Dokploy (`https://unitrack.example.com`)
+> **phpMyAdmin Domain**: Configured dynamically via Dokploy (`https://db.unitrack.example.com/`)
 > **Database Isolation**: Private MySQL `8.4` (`unitrack_internal` network only — **zero public ports**)
 
 ---
@@ -16,8 +16,8 @@ flowchart LR
     User["Users (Admin / Teacher / Student)"] -->|"HTTPS 443"| Traefik["Dokploy Traefik Reverse Proxy\n(TLS + Let's Encrypt)"]
     DBA["Database Admin"] -->|"HTTPS 443 + Basic Auth"| Traefik
 
-    Traefik -->|"unitrack.rajabrazaprojects.qzz.io\n-> port 80"| App["app\nNginx + PHP 8.3-FPM\n+ Supervisor queue:work"]
-    Traefik -->|"db.unitrack.rajabrazaprojects.qzz.io\n-> port 80"| PMA["phpmyadmin\nphpMyAdmin 5\n(PMA_ARBITRARY=0)"]
+    Traefik -->|"unitrack.example.com\n-> port 80"| App["app\nNginx + PHP 8.3-FPM\n+ Supervisor queue:work"]
+    Traefik -->|"db.unitrack.example.com\n-> port 80"| PMA["phpmyadmin\nphpMyAdmin 5\n(PMA_ARBITRARY=0)"]
 
     App -->|"unitrack_internal\nTCP 3306"| DB["db\nMySQL 8.4 LTS\n(Private — No Public Port)"]
     PMA -->|"unitrack_internal\nTCP 3306"| DB
@@ -76,13 +76,14 @@ openssl rand -base64 32
 2. Copy the template from [.env.production.example](../.env.production.example) and paste it into Dokploy.
 3. Replace every `CHANGE_ME_*` value with your real production secrets:
    - `APP_KEY` — from `php artisan key:generate --show`
-   - `APP_URL=https://unitrack.rajabrazaprojects.qzz.io`
+   - `APP_URL=https://unitrack.example.com` *(replace with your real application HTTPS domain)*
+   - `APP_TIMEZONE=Asia/Karachi` *(single source of truth — automatically applies to `app`, `db`, and `phpmyadmin`)*
    - `DB_DATABASE=unitrack_prod`
    - `DB_USERNAME=unitrack_app`
    - `DB_PASSWORD` — your strong 32-char application password
    - `DB_ROOT_PASSWORD` — your separate strong 32-char root password
    - `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS` (or temporarily set `MAIL_MAILER=log` if you want to verify deployment before connecting SMTP)
-   - `PMA_ABSOLUTE_URI=https://db.unitrack.rajabrazaprojects.qzz.io/`
+   - `PMA_ABSOLUTE_URI=https://db.unitrack.example.com/` *(replace with your real phpMyAdmin HTTPS domain)*
 4. Choose your initial data mode via `RUN_DEMO_SEEDER`:
    - **`RUN_DEMO_SEEDER=false` (Recommended for real production)**: Starts with a clean database containing only the 3 canonical RBAC roles (`admin`, `teacher`, `student`). You then create your real Administrator via CLI (Step 5).
    - **`RUN_DEMO_SEEDER=true` (Academic showcase / live demo)**: Automatically seeds 3 departments, 2 semesters, 6 courses, 6 sections, 1 admin, 4 teachers, 30 students, attendance sessions, and sample leave requests **only when the `users` table is empty** (subsequent Git pushes will **not** overwrite or duplicate data).
@@ -90,18 +91,18 @@ openssl rand -base64 32
 
 ### Step 3 — Attach Domains & HTTPS (SSL)
 Ensure DNS `A` records for both subdomains point to your Dokploy server's public IP address:
-- `unitrack.rajabrazaprojects.qzz.io` → Server IP
-- `db.unitrack.rajabrazaprojects.qzz.io` → Server IP
+- `unitrack.example.com` → Server IP
+- `db.unitrack.example.com` → Server IP
 
 Then configure **Domains** in Dokploy:
 
 | Service Name | Host | Container Port | HTTPS / Certificate |
 | :--- | :--- | :--- | :--- |
-| `app` | `unitrack.rajabrazaprojects.qzz.io` | `80` | Enabled (Let's Encrypt) |
-| `phpmyadmin` | `db.unitrack.rajabrazaprojects.qzz.io` | `80` | Enabled (Let's Encrypt) |
+| `app` | `unitrack.example.com` | `80` | Enabled (Let's Encrypt) |
+| `phpmyadmin` | `db.unitrack.example.com` | `80` | Enabled (Let's Encrypt) |
 
 > [!WARNING]
-> **Strongly Recommended Security Layer for phpMyAdmin**: Even though `db` has zero public ports and `phpmyadmin` is locked to `PMA_ARBITRARY=0` (internal `db` host only), protect `https://db.unitrack.rajabrazaprojects.qzz.io/` with **Dokploy / Traefik Basic Auth Middleware** (or IP allowlisting) so unauthorized visitors cannot even reach the phpMyAdmin login page.
+> **Strongly Recommended Security Layer for phpMyAdmin**: Even though `db` has zero public ports and `phpmyadmin` is locked to `PMA_ARBITRARY=0` (internal `db` host only), protect your phpMyAdmin domain (`https://db.unitrack.example.com/`) with **Dokploy / Traefik Basic Auth Middleware** (or IP allowlisting) so unauthorized visitors cannot even reach the phpMyAdmin login page.
 
 ### Step 4 — Deploy & Watch Bootstrapping
 1. Click **Deploy** in Dokploy.
@@ -115,8 +116,8 @@ Then configure **Domains** in Dokploy:
    - Runs `php artisan optimize` (config, route, view, and event caching).
    - Launches Supervisor (`php-fpm`, `nginx`, and `laravel-queue`).
 4. Verify the health endpoint returns HTTP `200 OK`:
-   - `https://unitrack.rajabrazaprojects.qzz.io/up`
-5. Open `https://unitrack.rajabrazaprojects.qzz.io/` and verify the dark cozy login portal renders cleanly over HTTPS with zero mixed-content warnings.
+   - `https://unitrack.example.com/up`
+5. Open `https://unitrack.example.com/` and verify the dark cozy login portal renders cleanly over HTTPS with zero mixed-content warnings.
 
 ### Step 5 — Provision Your Production Administrator (`RUN_DEMO_SEEDER=false`)
 Open a terminal inside the running `app` container via **Dokploy → Terminal** (selecting the `app` service) and run:
@@ -131,7 +132,7 @@ Or pass flags non-interactively:
 php artisan unitrack:create-admin \
   --name="Dr. System Admin" \
   --employee-id="ADM-0001" \
-  --email="admin@unitrack.rajabrazaprojects.qzz.io" \
+  --email="admin@example.com" \
   --password="YourStrongAdminPassword!2026"
 ```
 
@@ -191,6 +192,6 @@ php artisan queue:monitor database # Check pending job depth
 - [x] Traefik proxy headers trusted via `$middleware->trustProxies(at: '*')` in [bootstrap/app.php](../bootstrap/app.php)
 - [x] Zero `.env` files committed to Git or bundled into Docker images
 - [x] MySQL `db` container isolated on private `unitrack_internal` network (no host port `3306` exposed)
-- [x] phpMyAdmin locked to `PMA_ARBITRARY=0` and routed solely over HTTPS (`https://db.unitrack.rajabrazaprojects.qzz.io/`)
+- [x] phpMyAdmin locked to `PMA_ARBITRARY=0` and routed solely over HTTPS (`PMA_ABSOLUTE_URI` configured in Dokploy)
 - [x] Dedicated least-privilege MySQL application user (`DB_USERNAME`) separated from `DB_ROOT_PASSWORD`
 - [x] Strong password validation, CSRF protection, RBAC middleware/policies, rate limits, and immutable `attendance_audits` ledger active
