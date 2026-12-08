@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 9.1: End-to-End Security, Sanitization & OWASP Penetration Checklist
+## Sub-Phase 9.1: End-to-End Security, Sanitization & OWASP Penetration Checklist — [DONE]
 
 ### Objective
 Audit every route, controller, Blade template, model, and export against OWASP Top 10 and UniTrack's security rules before finalizing the codebase.
@@ -25,7 +25,7 @@ Audit every route, controller, Blade template, model, and export against OWASP T
 
 ---
 
-## Sub-Phase 9.2: Comprehensive Pest Unit Test Suite
+## Sub-Phase 9.2: Comprehensive Pest Unit Test Suite — [DONE]
 
 ### Objective
 Verify complete, rock-solid unit test coverage for all domain math, services, DTOs, enums, sanitizers, and export guards.
@@ -43,7 +43,7 @@ Verify complete, rock-solid unit test coverage for all domain math, services, DT
 
 ---
 
-## Sub-Phase 9.3: Comprehensive Pest Feature, RBAC & IDOR Test Suite
+## Sub-Phase 9.3: Comprehensive Pest Feature, RBAC & IDOR Test Suite — [DONE]
 
 ### Objective
 Verify every user journey and security boundary end-to-end against MySQL `unitrack_test`.
@@ -62,7 +62,7 @@ Verify every user journey and security boundary end-to-end against MySQL `unitra
 
 ---
 
-## Sub-Phase 9.4: Laravel Pint, N+1 Query Profiling & Multi-Viewport Responsive QA
+## Sub-Phase 9.4: Laravel Pint, N+1 Query Profiling & Multi-Viewport Responsive QA — [DONE]
 
 ### Objective
 Guarantee spotless code formatting, scalable query counts, fast asset bundles, and polished dark-theme UX across every device class.
@@ -86,8 +86,8 @@ Guarantee spotless code formatting, scalable query counts, fast asset bundles, a
 
 ## Phase 9 Exit Gate
 
-- [ ] All 7 security & OWASP checklist items audited and verified clean.
-- [ ] Complete Pest Unit + Feature + RBAC + IDOR test suite passes 100% against `unitrack_test`.
-- [ ] `./vendor/bin/pint --test` exits `0` with zero formatting diffs.
-- [ ] Zero N+1 queries and verified responsive rendering across `360px`, `768px`, `1440px`, and `1920px+`.
-- [ ] `bun run build` exits `0`.
+- [x] All 7 security & OWASP checklist items audited and verified clean.
+- [x] Complete Pest Unit + Feature + RBAC + IDOR test suite passes 100% against `unitrack_test`.
+- [x] `./vendor/bin/pint --test` exits `0` with zero formatting diffs.
+- [x] Zero N+1 queries and verified responsive rendering across `360px`, `768px`, `1440px`, and `1920px+`.
+- [x] `bun run build` exits `0`.

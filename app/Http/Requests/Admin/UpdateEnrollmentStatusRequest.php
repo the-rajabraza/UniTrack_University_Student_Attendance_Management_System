@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Enums\EnrollmentStatus;
+use App\Http\Requests\Concerns\SanitizesInput;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,8 @@ use Illuminate\Validation\Rule;
  */
 final class UpdateEnrollmentStatusRequest extends FormRequest
 {
+    use SanitizesInput;
+
     public function authorize(): bool
     {
         return $this->user()?->isAdmin() ?? false;
@@ -21,8 +24,9 @@ final class UpdateEnrollmentStatusRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('status'))) {
-            $this->merge(['status' => mb_strtolower(trim($this->input('status')))]);
+        $cleaned = $this->sanitizePlainText($this->input('status'));
+        if (is_string($cleaned)) {
+            $this->merge(['status' => mb_strtolower($cleaned)]);
         }
     }
 

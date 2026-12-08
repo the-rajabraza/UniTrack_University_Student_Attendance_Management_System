@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Admin;
 
 use App\Enums\UserRole;
+use App\Http\Requests\Concerns\SanitizesInput;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,6 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 final class StoreEnrollmentRequest extends FormRequest
 {
+    use SanitizesInput;
+
     public function authorize(): bool
     {
         return $this->user()?->isAdmin() ?? false;
@@ -22,10 +25,16 @@ final class StoreEnrollmentRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         // Normalize optional single `student_id` submission into canonical `student_ids` array.
-        if (! $this->has('student_ids') && $this->filled('student_id')) {
-            $this->merge([
-                'student_ids' => [$this->input('student_id')],
-            ]);
+        $rawIds = $this->has('student_ids')
+            ? $this->input('student_ids')
+            : ($this->filled('student_id') ? [$this->input('student_id')] : null);
+
+        if (is_array($rawIds)) {
+            $sanitized = array_map(
+                fn (mixed $id): mixed => is_string($id) ? $this->sanitizePlainText($id) : $id,
+                array_values($rawIds),
+            );
+            $this->merge(['student_ids' => $sanitized]);
         }
     }
 
