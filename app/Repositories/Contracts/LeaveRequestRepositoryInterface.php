@@ -61,6 +61,13 @@ interface LeaveRequestRepositoryInterface
     public function countTabsForAdmin(): array;
 
     /**
+     * Count leave requests grouped by status (`pending`, `approved`, `rejected`) for a Student.
+     *
+     * @return array{pending: int, approved: int, rejected: int}
+     */
+    public function countByStatusForStudent(int $studentId): array;
+
+    /**
      * Determine whether the student already has a `pending` or `approved` leave request
      * for `$sectionId` whose date range overlaps `[$fromDate, $toDate]`.
      */

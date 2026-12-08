@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\LeaveReviewController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Admin\UserController;
@@ -63,3 +64,13 @@ Route::get('/audits', [AttendanceAuditController::class, 'index'])
 Route::get('/leaves', [LeaveReviewController::class, 'index'])->name('leaves.index');
 Route::patch('/leaves/{leaveRequest}/decide', [LeaveReviewController::class, 'decide'])
     ->name('leaves.decide');
+
+// Phase 8.3 & 8.4 — University Reports, Shortage Watchlist & Throttled CSV/PDF Exports
+Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+Route::get('/reports/shortages', [ReportController::class, 'shortages'])->name('reports.shortages');
+Route::middleware('throttle:exports')->group(static function (): void {
+    Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
+    Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export.pdf');
+    Route::get('/reports/shortages/export/csv', [ReportController::class, 'exportShortagesCsv'])->name('reports.shortages.export.csv');
+    Route::get('/reports/shortages/export/pdf', [ReportController::class, 'exportShortagesPdf'])->name('reports.shortages.export.pdf');
+});

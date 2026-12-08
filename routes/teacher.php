@@ -7,6 +7,7 @@ use App\Http\Controllers\Teacher\AttendanceController;
 use App\Http\Controllers\Teacher\ClassSessionController;
 use App\Http\Controllers\Teacher\LeaveReviewController;
 use App\Http\Controllers\Teacher\TeacherDashboardController;
+use App\Http\Controllers\Teacher\TeacherReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,3 +45,13 @@ Route::get('/audits', [AttendanceAuditController::class, 'index'])->name('audits
 Route::get('/leaves', [LeaveReviewController::class, 'index'])->name('leaves.index');
 Route::patch('/leaves/{leaveRequest}/decide', [LeaveReviewController::class, 'decide'])
     ->name('leaves.decide');
+
+// Phase 8.3 & 8.4 — Section-Scoped Class Reports, Shortage Watchlist & Throttled Exports
+Route::get('/reports', [TeacherReportController::class, 'index'])->name('reports.index');
+Route::get('/reports/shortages', [TeacherReportController::class, 'shortages'])->name('reports.shortages');
+Route::middleware('throttle:exports')->group(static function (): void {
+    Route::get('/reports/export/csv', [TeacherReportController::class, 'exportCsv'])->name('reports.export.csv');
+    Route::get('/reports/export/pdf', [TeacherReportController::class, 'exportPdf'])->name('reports.export.pdf');
+    Route::get('/reports/shortages/export/csv', [TeacherReportController::class, 'exportShortagesCsv'])->name('reports.shortages.export.csv');
+    Route::get('/reports/shortages/export/pdf', [TeacherReportController::class, 'exportShortagesPdf'])->name('reports.shortages.export.pdf');
+});

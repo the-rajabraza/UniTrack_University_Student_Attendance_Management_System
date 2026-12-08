@@ -41,4 +41,6 @@ interface CourseRepositoryInterface
     public function delete(Course $course): void;
 
     public function hasSections(Course $course): bool;
+
+    public function countActive(): int;
 }

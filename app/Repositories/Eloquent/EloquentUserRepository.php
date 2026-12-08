@@ -10,6 +10,7 @@ use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Eloquent implementation of `UserRepositoryInterface`.
@@ -188,5 +189,24 @@ final class EloquentUserRepository extends BaseRepository implements UserReposit
                 || $user->attendanceAuditChanges()->exists(),
             default => false,
         };
+    }
+
+    public function countActiveByRole(): array
+    {
+        $row = DB::table('users')
+            ->join('roles', 'users.role_id', '=', 'roles.id')
+            ->where('users.is_active', true)
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN roles.slug = 'student' THEN 1 ELSE 0 END), 0) as students_count,
+                COALESCE(SUM(CASE WHEN roles.slug = 'teacher' THEN 1 ELSE 0 END), 0) as teachers_count,
+                COALESCE(SUM(CASE WHEN roles.slug = 'admin' THEN 1 ELSE 0 END), 0) as admins_count",
+            )
+            ->first();
+
+        return [
+            'students' => (int) ($row->students_count ?? 0),
+            'teachers' => (int) ($row->teachers_count ?? 0),
+            'admins' => (int) ($row->admins_count ?? 0),
+        ];
     }
 }

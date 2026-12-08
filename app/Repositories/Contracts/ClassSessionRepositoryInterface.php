@@ -89,4 +89,11 @@ interface ClassSessionRepositoryInterface
      * @return Collection<int, ClassSession>
      */
     public function getSessionsInDateRange(int $sectionId, string $fromDate, string $toDate): Collection;
+
+    /**
+     * Retrieve the most recent class sessions across sections assigned to a Teacher.
+     *
+     * @return Collection<int, ClassSession>
+     */
+    public function getRecentForTeacher(int $teacherId, ?int $semesterId = null, int $limit = 6): Collection;
 }

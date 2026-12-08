@@ -6,7 +6,7 @@
 
 ---
 
-## Sub-Phase 8.1: Role-Specific Dashboards & High-Performance SQL KPIs
+## Sub-Phase 8.1: Role-Specific Dashboards & High-Performance SQL KPIs — [DONE]
 
 ### Objective
 Replace placeholder dashboards with genuinely insightful, fast-loading role portals built via dedicated Dashboard Services using grouped SQL aggregates (zero N+1 queries!).
@@ -37,7 +37,7 @@ Replace placeholder dashboards with genuinely insightful, fast-loading role port
 
 ---
 
-## Sub-Phase 8.2: Interactive Dark-Theme Chart.js Visualizations
+## Sub-Phase 8.2: Interactive Dark-Theme Chart.js Visualizations — [DONE]
 
 ### Objective
 Wire responsive, high-contrast dark academic Chart.js charts loaded **only** on dashboard and report pages via our dedicated Vite entrypoint (`resources/js/charts.js`).
@@ -59,7 +59,7 @@ Wire responsive, high-contrast dark academic Chart.js charts loaded **only** on 
 
 ---
 
-## Sub-Phase 8.3: Filterable Attendance Reports & Shortage Watchlist
+## Sub-Phase 8.3: Filterable Attendance Reports & Shortage Watchlist — [DONE]
 
 ### Objective
 Provide Administrators and Teachers accurate, multi-dimensional, filterable attendance reports and dedicated **Below-75% Shortage Watchlists** (plus personal summary reports for Students).
@@ -85,7 +85,7 @@ Provide Administrators and Teachers accurate, multi-dimensional, filterable atte
 
 ---
 
-## Sub-Phase 8.4: Formula-Safe Streamed CSV & Branded PDF Exports
+## Sub-Phase 8.4: Formula-Safe Streamed CSV & Branded PDF Exports — [DONE]
 
 ### Objective
 Enable fast, secure, print-ready exporting of attendance summaries and shortage lists to **CSV** and **PDF** across Admin, Teacher, and Student portals.
@@ -115,8 +115,8 @@ Enable fast, secure, print-ready exporting of attendance summaries and shortage 
 
 ## Phase 8 Exit Gate
 
-- [ ] Admin, Teacher, and Student dashboards load with accurate SQL-aggregated KPIs and zero N+1 queries.
-- [ ] Dark-theme Chart.js charts (with 75% threshold line) render cleanly on mobile and desktop and code-split separately via Vite + Bun.
-- [ ] Multi-filter Attendance Reports & Shortage Watchlists strictly respect role scoping.
-- [ ] Streamed formula-safe CSV and branded `laravel-dompdf` PDF exports pass unit & feature tests and rate limiting.
-- [ ] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.
+- [x] Admin, Teacher, and Student dashboards load with accurate SQL-aggregated KPIs and zero N+1 queries.
+- [x] Dark-theme Chart.js charts (with 75% threshold line) render cleanly on mobile and desktop and code-split separately via Vite + Bun.
+- [x] Multi-filter Attendance Reports & Shortage Watchlists strictly respect role scoping.
+- [x] Streamed formula-safe CSV and branded `laravel-dompdf` PDF exports pass unit & feature tests and rate limiting.
+- [x] `./vendor/bin/pint --test`, `./vendor/bin/pest`, and `bun run build` all exit `0`.

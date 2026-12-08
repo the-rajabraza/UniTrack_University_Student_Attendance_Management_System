@@ -61,4 +61,6 @@ interface SectionRepositoryInterface
      * Check whether enrollments, class sessions, or leave requests reference this section.
      */
     public function hasDependentRecords(Section $section): bool;
+
+    public function countActive(?int $semesterId = null): int;
 }

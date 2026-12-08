@@ -153,6 +153,25 @@ final class EloquentClassSessionRepository extends BaseRepository implements Cla
             ->get();
     }
 
+    public function getRecentForTeacher(int $teacherId, ?int $semesterId = null, int $limit = 6): Collection
+    {
+        $query = $this->withStatusCounts($this->query())
+            ->with(['section.course', 'section.semester'])
+            ->whereHas('section', static function (Builder $sectionQuery) use ($teacherId, $semesterId): void {
+                $sectionQuery->where('teacher_id', $teacherId)
+                    ->where('is_active', true);
+
+                if ($semesterId !== null) {
+                    $sectionQuery->where('semester_id', $semesterId);
+                }
+            })
+            ->orderByDesc('session_date')
+            ->orderByDesc('start_time')
+            ->limit(max(1, min($limit, 30)));
+
+        return $query->get();
+    }
+
     /**
      * Attach single-query per-status headcount subqueries onto a ClassSession builder.
      *

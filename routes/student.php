@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Student\StudentAttendanceController;
 use App\Http\Controllers\Student\StudentDashboardController;
 use App\Http\Controllers\Student\StudentLeaveController;
+use App\Http\Controllers\Student\StudentReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,3 +32,9 @@ Route::post('/leaves', [StudentLeaveController::class, 'store'])
     ->name('leaves.store');
 Route::patch('/leaves/{leaveRequest}/cancel', [StudentLeaveController::class, 'cancel'])
     ->name('leaves.cancel');
+
+// Phase 8.4 — Personal Attendance CSV & PDF Downloads (Rate-Limited)
+Route::middleware('throttle:exports')->group(static function (): void {
+    Route::get('/reports/export/csv', [StudentReportController::class, 'exportCsv'])->name('reports.export.csv');
+    Route::get('/reports/export/pdf', [StudentReportController::class, 'exportPdf'])->name('reports.export.pdf');
+});

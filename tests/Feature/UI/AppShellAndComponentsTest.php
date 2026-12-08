@@ -19,7 +19,7 @@ it('renders the fluid dark app shell with role-specific navigation, current seme
     $this->actingAs($admin)
         ->get(route('admin.dashboard'))
         ->assertOk()
-        ->assertSee('Administrator Portal')
+        ->assertSee('Administrator Dashboard')
         ->assertSee('Academic Setup')
         ->assertSee('Attendance Audits')
         ->assertSee('Fall 2026')
@@ -28,7 +28,7 @@ it('renders the fluid dark app shell with role-specific navigation, current seme
     $this->actingAs($teacher)
         ->get(route('teacher.dashboard'))
         ->assertOk()
-        ->assertSee('Teacher Portal')
+        ->assertSee('Teacher Dashboard')
         ->assertSee('Leave Review Queue')
         ->assertSee('Fall 2026');
 
@@ -36,7 +36,7 @@ it('renders the fluid dark app shell with role-specific navigation, current seme
         ->withSession(['success' => 'Welcome to UniTrack'])
         ->get(route('student.dashboard'))
         ->assertOk()
-        ->assertSee('Student Portal')
+        ->assertSee('Student Dashboard')
         ->assertSee('My Attendance')
         ->assertSee('Welcome to UniTrack');
 });

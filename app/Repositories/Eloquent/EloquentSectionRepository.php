@@ -146,4 +146,15 @@ final class EloquentSectionRepository extends BaseRepository implements SectionR
             || $section->classSessions()->exists()
             || $section->leaveRequests()->exists();
     }
+
+    public function countActive(?int $semesterId = null): int
+    {
+        $query = $this->query()->where('is_active', true);
+
+        if ($semesterId !== null) {
+            $query->where('semester_id', $semesterId);
+        }
+
+        return $query->count();
+    }
 }

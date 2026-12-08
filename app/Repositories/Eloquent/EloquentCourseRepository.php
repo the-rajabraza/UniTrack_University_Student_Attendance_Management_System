@@ -87,4 +87,9 @@ final class EloquentCourseRepository extends BaseRepository implements CourseRep
     {
         return $course->sections()->exists();
     }
+
+    public function countActive(): int
+    {
+        return $this->query()->active()->count();
+    }
 }

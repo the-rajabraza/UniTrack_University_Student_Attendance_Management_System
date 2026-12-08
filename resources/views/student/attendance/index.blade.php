@@ -3,6 +3,15 @@
     subtitle="Track your real-time course attendance standing, 75.00% threshold safety buffer, and lecture history."
     :breadcrumbs="[['label' => 'My Academics'], ['label' => 'My Attendance']]"
 >
+    <x-slot:actions>
+        <x-ui.button :href="route('student.reports.export.csv')" variant="secondary" size="sm">
+            Export CSV
+        </x-ui.button>
+        <x-ui.button :href="route('student.reports.export.pdf')" variant="primary" size="sm">
+            Export PDF
+        </x-ui.button>
+    </x-slot:actions>
+
     <div class="space-y-6">
         {{-- Student Overall KPI Strip --}}
         <section class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">

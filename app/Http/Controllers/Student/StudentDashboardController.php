@@ -5,21 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Services\Dashboard\StudentDashboardService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Displays the Student Portal landing dashboard (expanded with per-course attendance
- * percentages, 75% shortage badges, and recovery targets in Phase 8.1).
+ * Thin Student controller rendering personal attendance standing, `< 75.00%`
+ * shortage recovery warnings, course chart analytics, and recent lecture history.
  */
 final class StudentDashboardController extends Controller
 {
+    public function __construct(
+        private readonly StudentDashboardService $dashboardService,
+    ) {}
+
     public function __invoke(Request $request): View
     {
-        return view('portals.dashboard', [
-            'user' => $request->user(),
-            'portalTitle' => 'Student Portal',
-            'portalSubtitle' => 'Track real-time course attendance, 75% threshold standing, and leave applications.',
-        ]);
+        return view('student.dashboard', $this->dashboardService->getDashboardData($request->user()->id));
     }
 }

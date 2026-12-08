@@ -113,6 +113,24 @@ final class EloquentLeaveRequestRepository extends BaseRepository implements Lea
         ];
     }
 
+    public function countByStatusForStudent(int $studentId): array
+    {
+        $row = DB::table('leave_requests')
+            ->where('student_id', $studentId)
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END), 0) as pending_count,
+                COALESCE(SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END), 0) as approved_count,
+                COALESCE(SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END), 0) as rejected_count",
+            )
+            ->first();
+
+        return [
+            'pending' => (int) ($row->pending_count ?? 0),
+            'approved' => (int) ($row->approved_count ?? 0),
+            'rejected' => (int) ($row->rejected_count ?? 0),
+        ];
+    }
+
     public function hasOverlappingActiveLeave(
         int $studentId,
         int $sectionId,

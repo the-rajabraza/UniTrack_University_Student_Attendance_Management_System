@@ -85,4 +85,11 @@ interface UserRepositoryInterface
      * Determine whether a user owns historical academic records bound to their current role.
      */
     public function hasRoleBoundRecords(User $user): bool;
+
+    /**
+     * Count active users grouped by role slug (`students`, `teachers`, `admins`).
+     *
+     * @return array{students: int, teachers: int, admins: int}
+     */
+    public function countActiveByRole(): array;
 }
